@@ -1,43 +1,142 @@
 /**
  * Tô Contratado — Apps Script da planilha
  * Menu EXECUTAR: só a função "executar" (as outras terminam com _).
- * doGet precisa ter esse nome para o app da web funcionar.
- * O site NÃO manda dados de currículo para cá: só lê a versão e o LOG.
+ * doGet e doPost precisam ter esse nome para o app da web funcionar.
+ *
+ * Abas: LOG, MANUAL, NOMES, KEY (equipe), CURRICULOS (1 pessoa por linha), CONTATO.
+ * As senhas são digitadas direto na aba KEY. Nunca escreva senha neste código: o repositório é público.
  */
-const VERSAO_PLANILHA = '0001';
+const VERSAO_PLANILHA = '0002';
 const TAM_TEXTO = 10, TAM_CAB = 13; // cabeçalho 3 tamanhos maior
+const CAMPOS = ['nome', 'celular', 'email', 'cidade', 'vaga', 'link', 'tipo', 'estudos', 'experiencias', 'cursos', 'idiomas', 'habilidades', 'resumo', 'premios', 'nota'];
 const ABAS = {
   LOG: ['Data/hora', 'Versão', 'Tipo', 'Descrição'],
   MANUAL: ['Item', 'Descrição'],
   NOMES: ['Data', 'Nome', 'Domínio', 'Situação', 'Gostei'],
+  KEY: ['Usuário', 'Senha', 'Perfil', 'Celular', 'Criado em', 'Último acesso'],
+  CURRICULOS: ['Data/hora', 'Nome', 'Celular', 'E-mail', 'Cidade', 'Vaga', 'Link', 'Tipo', 'Estudos', 'Experiências', 'Cursos', 'Idiomas', 'Habilidades', 'Resumo', 'Prêmios', 'Nota', 'Atualizado em', 'ID'],
+  CONTATO: ['Data/hora', 'Nome', 'Celular', 'E-mail', 'Mensagem'],
 };
 
 /** Única função do menu EXECUTAR: cria as abas que faltarem e arruma o visual. */
 function executar() {
   const ss = SpreadsheetApp.getActive();
   Object.keys(ABAS).forEach((nome) => {
-    let sh = ss.getSheetByName(nome);
-    if (!sh) { sh = ss.insertSheet(nome); sh.getRange(1, 1, 1, ABAS[nome].length).setValues([ABAS[nome]]); }
-    arruma_(sh, ABAS[nome].length);
+    const sh = aba_(ss, nome);
+    if (nome === 'KEY' && sh.getLastRow() < 2) sh.getRange(2, 1, 2, 6).setValues([['TÉCNICA', '', 'SUPREME', '', agora_(), ''], ['shino', '', 'ADMIN', '', agora_(), '']]);
+    estilo_(sh.getRange(1, 1, Math.max(1, sh.getLastRow()), ABAS[nome].length), false);
+    estilo_(sh.getRange(1, 1, 1, ABAS[nome].length), true);
   });
 }
 
-function arruma_(sh, cols) {
-  sh.setFrozenRows(1);
-  sh.getRange(1, 1, Math.max(1, sh.getLastRow()), cols)
-    .setBorder(true, true, true, true, true, true, '#000000', SpreadsheetApp.BorderStyle.SOLID)
-    .setHorizontalAlignment('center').setVerticalAlignment('middle').setWrap(true).setFontSize(TAM_TEXTO);
-  sh.getRange(1, 1, 1, cols).setFontSize(TAM_CAB).setFontWeight('bold').setBackground('#1c3f94').setFontColor('#ffffff');
+function aba_(ss, nome) {
+  let sh = ss.getSheetByName(nome);
+  if (!sh) { sh = ss.insertSheet(nome); sh.getRange(1, 1, 1, ABAS[nome].length).setValues([ABAS[nome]]); sh.setFrozenRows(1); estilo_(sh.getRange(1, 1, 1, ABAS[nome].length), true); }
+  return sh;
 }
+function estilo_(rg, cab) {
+  rg.setBorder(true, true, true, true, true, true, '#000000', SpreadsheetApp.BorderStyle.SOLID)
+    .setHorizontalAlignment('center').setVerticalAlignment('middle').setWrap(true).setFontSize(cab ? TAM_CAB : TAM_TEXTO)
+    .setFontWeight(cab ? 'bold' : 'normal').setBackground(cab ? '#1c3f94' : '#ffffff').setFontColor(cab ? '#ffffff' : '#000000');
+}
+function agora_() { return Utilities.formatDate(new Date(), 'America/Sao_Paulo', 'dd/MM/yyyy HH:mm'); }
+function resposta_(o) { o.versaoPlanilha = VERSAO_PLANILHA; return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+/** Texto seguro: corta o tamanho e não deixa virar fórmula. */
+function texto_(v, max) { const t = String(v == null ? '' : v).trim().slice(0, max || 3000); return /^[=+\-@]/.test(t) ? "'" + t : t; }
+/** Coloca uma linha nova logo abaixo do cabeçalho (mais recente no topo). */
+function noTopo_(sh, valores) {
+  sh.insertRowBefore(2);
+  const rg = sh.getRange(2, 1, 1, valores.length);
+  estilo_(rg, false); rg.setNumberFormat('@').setValues([valores]);
+}
+function log_(ss, tipo, desc) { const sh = aba_(ss, 'LOG'), v = sh.getLastRow() > 1 ? sh.getRange(2, 2).getDisplayValue() : ''; noTopo_(sh, [agora_(), v, tipo, desc]); }
+/** Freio contra robô: no máximo "max" pedidos do mesmo tipo por hora. */
+function freio_(nome, max) { const c = CacheService.getScriptCache(), k = 'f_' + nome + '_' + Math.floor(Date.now() / 3600000), n = Number(c.get(k) || 0) + 1; c.put(k, String(n), 3700); return n > max; }
 
 /** App da web: devolve a versão da planilha e o LOG para a página log.html. */
 function doGet() {
-  const sh = SpreadsheetApp.getActive().getSheetByName('LOG');
-  const n = sh ? sh.getLastRow() - 1 : 0;
-  const log = n > 0 ? sh.getRange(2, 1, n, 4).getDisplayValues().filter((r) => r[0]).map((r) => {
-    const p = r[0].split(' ');
-    return [p[0], p[1] || '', r[1], r[3]];
-  }) : [];
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, versaoPlanilha: VERSAO_PLANILHA, log }))
-    .setMimeType(ContentService.MimeType.JSON);
+  const sh = SpreadsheetApp.getActive().getSheetByName('LOG'), n = sh ? sh.getLastRow() - 1 : 0;
+  const log = n > 0 ? sh.getRange(2, 1, n, 4).getDisplayValues().filter((r) => r[0]).map((r) => { const p = r[0].split(' '); return [p[0], (p[1] || '').slice(0, 5), r[1], r[3]]; }) : [];
+  return resposta_({ ok: true, log });
+}
+function doPost(e) {
+  let d;
+  try { d = JSON.parse(e.postData.contents); } catch (err) { return resposta_({ ok: false, erro: 'Pedido inválido.' }); }
+  const f = { curriculo: curriculo_, contato: contato_, login: login_, admin: admin_ }[d && d.acao];
+  if (!f) return resposta_({ ok: false, erro: 'Pedido inválido.' });
+  const trava = LockService.getScriptLock();
+  try { trava.waitLock(20000); } catch (err) { return resposta_({ ok: false, erro: 'Muita gente agora. Tente de novo.' }); }
+  try { return resposta_(f(SpreadsheetApp.getActive(), d)); } catch (err) { console.error(err); return resposta_({ ok: false, erro: 'Não deu certo. Tente de novo.' }); } finally { trava.releaseLock(); }
+}
+
+/** Guarda o currículo: a mesma pessoa (mesmo ID) atualiza a própria linha. */
+function curriculo_(ss, d) {
+  const x = d.dados || {}, id = String(d.id || '');
+  if (!/^[a-f0-9]{32}$/.test(id) || !String(x.nome || '').trim()) return { ok: false, erro: 'Faltou o nome.' };
+  if (freio_('curriculo', 500)) return { ok: false, erro: 'Muitos envios agora. Tente mais tarde.' };
+  const sh = aba_(ss, 'CURRICULOS'), v = CAMPOS.map((c) => texto_(x[c], 5000)), lin = linhaPorId_(sh, id);
+  if (lin) { sh.getRange(lin, 2, 1, v.length).setNumberFormat('@').setValues([v]); sh.getRange(lin, v.length + 2).setNumberFormat('@').setValue(agora_()); } else noTopo_(sh, [agora_(), ...v, agora_(), id]);
+  return { ok: true };
+}
+function linhaPorId_(sh, id) {
+  const n = sh.getLastRow() - 1, c = ABAS.CURRICULOS.length;
+  if (n < 1) return 0;
+  const i = sh.getRange(2, c, n, 1).getDisplayValues().findIndex((r) => r[0] === id);
+  return i < 0 ? 0 : i + 2;
+}
+function contato_(ss, d) {
+  const x = d.dados || {};
+  if (!String(x.nome || '').trim() || !String(x.mensagem || '').trim()) return { ok: false, erro: 'Preencha nome e mensagem.' };
+  if (freio_('contato', 60)) return { ok: false, erro: 'Muitas mensagens agora. Tente mais tarde.' };
+  noTopo_(aba_(ss, 'CONTATO'), [agora_(), texto_(x.nome, 100), texto_(x.celular, 30), texto_(x.email, 120), texto_(x.mensagem, 2000)]);
+  try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Tô Contratado: mensagem nova', [x.nome, x.celular, x.email, '', x.mensagem].map((t) => String(t || '').slice(0, 2000)).join('\n')); } catch (err) { console.error(err); }
+  return { ok: true };
+}
+
+/** Login da equipe (aba KEY). 5 erros seguidos travam o usuário por 15 minutos. */
+function login_(ss, d) {
+  const limpo = (t) => String(t || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const sh = aba_(ss, 'KEY'), n = sh.getLastRow() - 1, u = limpo(d.usuario), c = CacheService.getScriptCache(), k = 'erro_' + u.slice(0, 40);
+  if (Number(c.get(k) || 0) >= 5) return { ok: false, erro: 'Muitos erros. Espere 15 minutos.' };
+  const L = n > 0 ? sh.getRange(2, 1, n, 3).getDisplayValues() : [], i = L.findIndex((r) => r[0] && limpo(r[0]) === u);
+  if (i >= 0 && !L[i][1]) return { ok: false, erro: 'Defina a senha na aba KEY da planilha.' };
+  if (i < 0 || String(d.senha || '') !== L[i][1] || ['ADMIN', 'SUPREME'].indexOf(L[i][2]) < 0) { c.put(k, String(Number(c.get(k) || 0) + 1), 900); return { ok: false, erro: 'Usuário ou senha errados.' }; }
+  c.remove(k);
+  const token = Utilities.getUuid() + Utilities.getUuid();
+  c.put('t_' + token, JSON.stringify({ usuario: L[i][0] }), 21600);
+  sh.getRange(i + 2, 6).setNumberFormat('@').setValue(agora_());
+  return { ok: true, token, usuario: L[i][0], perfil: L[i][2] };
+}
+/** Confere a sessão e relê o perfil na aba KEY a cada pedido. */
+function sessao_(ss, token) {
+  const v = CacheService.getScriptCache().get('t_' + String(token || '').slice(0, 80));
+  if (!v) return null;
+  const s = JSON.parse(v), sh = aba_(ss, 'KEY'), r = sh.getRange(2, 1, Math.max(1, sh.getLastRow() - 1), 3).getDisplayValues().find((l) => l[0] === s.usuario);
+  return r && ['ADMIN', 'SUPREME'].indexOf(r[2]) >= 0 ? { usuario: r[0], perfil: r[2] } : null;
+}
+function admin_(ss, d) {
+  const s = sessao_(ss, d.token);
+  if (!s) return { ok: false, sair: true, erro: 'Entre de novo.' };
+  const sh = aba_(ss, 'CURRICULOS');
+  if (d.op === 'sair') { CacheService.getScriptCache().remove('t_' + d.token); return { ok: true }; }
+  if (d.op === 'lista') {
+    const le = (a) => { const n = a.getLastRow() - 1; return n > 0 ? a.getRange(2, 1, n, a === sh ? ABAS.CURRICULOS.length : 5).getDisplayValues().filter((r) => r[1]) : []; };
+    return { ok: true,
+      pessoas: le(sh).map((r) => { const o = { id: r[r.length - 1], atualizado: r[r.length - 2] }; CAMPOS.forEach((c, i) => { o[c] = r[i + 1]; }); return o; }),
+      mensagens: le(aba_(ss, 'CONTATO')).map((r) => ({ data: r[0], nome: r[1], celular: r[2], email: r[3], mensagem: r[4] })) };
+  }
+  const lin = linhaPorId_(sh, String(d.id || ''));
+  if (!lin) return { ok: false, erro: 'Pessoa não encontrada.' };
+  if (d.op === 'editar') {
+    const x = d.dados || {};
+    if (!String(x.nome || '').trim()) return { ok: false, erro: 'O nome não pode ficar vazio.' };
+    sh.getRange(lin, 2, 1, 4).setNumberFormat('@').setValues([['nome', 'celular', 'email', 'cidade'].map((c) => texto_(x[c], 300))]);
+    return { ok: true };
+  }
+  if (d.op === 'excluir') {
+    if (s.perfil !== 'SUPREME') return { ok: false, erro: 'Só o SUPREME pode excluir.' };
+    sh.deleteRow(lin); log_(ss, 'Planilha', 'Uma pessoa foi excluída pelo painel');
+    return { ok: true };
+  }
+  return { ok: false, erro: 'Pedido inválido.' };
 }

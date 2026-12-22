@@ -1,4 +1,4 @@
-/* Tô Contratado — formulário, montagem, checagem, PDF e Word. Nada sai do aparelho. */
+/* Tô Contratado — formulário em passos, montagem, checagem e Word. O PDF está em pdf.js. */
 'use strict';
 const CHAVE = 'tocontratado_rascunho';
 const VAZIO = () => ({ modo: 'emprego', nome: '', objetivo: '', cidade: '', tel: '', email: '', link: '', resumo: '', form: [{}], exp: [{}], cursos: [], idiomas: [], hab: '', extra: '', vaga: '' });
@@ -34,18 +34,30 @@ function lista(n) {
 }
 const simples = (k, rot, ex, extra = '', cls = '') => `<label class="${cls}">${rot}<input data-s="${k}" value="${esc(S[k])}" ${extra}>${ex ? `<small>${ex}</small>` : ''}</label>`;
 const area = (k, rot, ex) => `<label>${rot}<textarea data-s="${k}">${esc(S[k])}</textarea><small>${ex}</small></label>`;
-function passo(id, t, sub, html, abre) { return `<details class="passo" id="p-${id}"${abre ? ' open' : ''}><summary>${t} <span>${sub}</span></summary><div class="dentro">${html}</div></details>`; }
-function desenhaForm() {
-  $('#form').innerHTML = `<fieldset><legend>Para que é o currículo?</legend>
+const PASSOS = ['Seus dados', 'Estudos', 'Experiências', 'Cursos e habilidades', 'Revisar'];
+const modos = () => `<fieldset><legend>Para que é o currículo?</legend>
   <label class="op"><input type="radio" name="modo" value="emprego"${S.modo === 'emprego' ? ' checked' : ''}><span>Emprego, estágio ou jovem aprendiz<small>Uma página, direto ao ponto.</small></span></label>
-  <label class="op"><input type="radio" name="modo" value="academico"${S.modo === 'academico' ? ' checked' : ''}><span>Bolsa, mestrado ou área acadêmica<small>Estudos e pesquisa primeiro, pode passar de uma página.</small></span></label></fieldset>`
-  + passo('dados', 'Seus dados', '', `<div class="grade">${simples('nome', 'Nome completo', '', 'autocomplete="name"', 'cheio')}${simples('objetivo', 'Vaga ou área que você quer', 'Ex.: Auxiliar administrativo', '', 'cheio')}${simples('tel', 'Celular', '', 'inputmode="tel" autocomplete="tel"')}${simples('email', 'E-mail', '', 'type="email" autocomplete="email"')}${simples('cidade', 'Cidade e estado', 'Ex.: Santos, SP. Não precisa do endereço.')}${simples('link', 'LinkedIn, Lattes ou site', 'Se tiver')}</div>`, 1)
-  + passo('form', 'Estudos', '', `<div id="l-form">${lista('form')}</div>`)
-  + passo('exp', 'Experiências', 'vale monitoria, projeto e voluntariado', `<div id="l-exp">${lista('exp')}</div>`)
-  + passo('cursos', 'Cursos e idiomas', 'se tiver', `<div id="l-cursos">${lista('cursos')}</div><div id="l-idiomas">${lista('idiomas')}</div>`)
-  + passo('hab', 'Habilidades e resumo', '', area('hab', 'Habilidades', 'Separe por vírgula. Ex.: Excel, atendimento, Canva, inglês técnico') + area('resumo', 'Resumo', 'Vazio = o site escreve um para você com o que já foi preenchido.') + '<div><button type="button" class="leve" id="puxa">Trazer o resumo automático para eu editar</button></div>' + area('extra', 'Prêmios e publicações', 'Um por linha, se tiver.'))
-  + passo('vaga', 'Comparar com a vaga', 'opcional', area('vaga', 'Cole aqui o anúncio da vaga', 'O site mostra quais palavras do anúncio já estão no seu currículo.') + '<div id="compara" aria-live="polite"></div>')
-  + `<div class="linha"><button type="button" class="leve" id="exemplo">Ver um exemplo</button><button type="button" class="tira" id="apaga">Apagar tudo deste aparelho</button></div>`;
+  <label class="op"><input type="radio" name="modo" value="academico"${S.modo === 'academico' ? ' checked' : ''}><span>Bolsa, mestrado ou área acadêmica<small>Estudos e pesquisa primeiro, pode passar de uma página.</small></span></label></fieldset>`;
+function desenhaForm() {
+  const corpo = [
+    modos() + `<div class="grade">${simples('nome', 'Nome completo', '', 'autocomplete="name"', 'cheio')}${simples('objetivo', 'Vaga ou área que você quer', 'Ex.: Auxiliar administrativo', '', 'cheio')}${simples('tel', 'Celular com DDD', '', 'inputmode="tel" autocomplete="tel"')}${simples('email', 'E-mail', '', 'type="email" autocomplete="email"')}${simples('cidade', 'Cidade e estado', 'Ex.: Santos, SP. Não precisa do endereço.')}${simples('link', 'LinkedIn, Lattes ou site', 'Se tiver')}</div>`,
+    `<p>Comece pelo estudo mais recente. Pode ser o que você ainda está fazendo.</p><div id="l-form">${lista('form')}</div>`,
+    `<p>Nunca trabalhou? Vale monitoria, projeto da escola, voluntariado e ajuda no negócio da família.</p><div id="l-exp">${lista('exp')}</div>`,
+    area('hab', 'Habilidades', 'Separe por vírgula. Ex.: Excel, atendimento, Canva, inglês técnico') + `<h3>Cursos e certificados</h3><div id="l-cursos">${lista('cursos')}</div><h3>Idiomas</h3><div id="l-idiomas">${lista('idiomas')}</div>`,
+    area('resumo', 'Resumo', 'Vazio = o site escreve um para você com o que já foi preenchido.') + '<div><button type="button" class="leve" id="puxa">Trazer o resumo automático para eu editar</button></div>' + area('extra', 'Prêmios e publicações', 'Um por linha, se tiver.') + area('vaga', 'Cole aqui o anúncio da vaga (opcional)', 'O site mostra quais palavras do anúncio já estão no seu currículo.') + '<div id="compara" aria-live="polite"></div>',
+  ];
+  $('#form').innerHTML = `<ol class="trilha">${PASSOS.map((t, i) => `<li><button type="button" data-ir="${i}" aria-label="Passo ${i + 1}: ${t}"></button></li>`).join('')}</ol>
+  <h2 id="titulo-passo" tabindex="-1"></h2>` + corpo.map((c, i) => `<div class="passo" id="passo-${i}" hidden>${c}</div>`).join('')
+  + `<div class="linha navega"><button type="button" class="leve" id="volta">Voltar</button><button type="button" id="segue"></button></div>
+  <div class="linha rodape-form"><button type="button" class="tira" id="exemplo">Ver um exemplo</button><button type="button" class="tira" id="apaga">Apagar tudo deste aparelho</button></div>`;
+  vai(S.p || 0, false);
+}
+function vai(n, foca = true) {
+  S.p = Math.max(0, Math.min(PASSOS.length - 1, n));
+  PASSOS.forEach((_, i) => { $('#passo-' + i).hidden = i !== S.p; const b = $(`[data-ir="${i}"]`); b.className = i < S.p ? 'feito' : ''; if (i === S.p) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+  $('#titulo-passo').innerHTML = `<small>Passo ${S.p + 1} de ${PASSOS.length}</small>${PASSOS[S.p]}`;
+  $('#volta').hidden = S.p === 0; $('#segue').textContent = S.p === PASSOS.length - 1 ? 'Ver meu currículo' : 'Próximo';
+  if (foca) { atualiza(); $('#titulo-passo').focus({ preventScroll: true }); $('#form').scrollIntoView({ block: 'start' }); }
 }
 
 // ---------- montagem ----------
@@ -177,26 +189,23 @@ function ajusta() {
   if (!m.clientWidth) return;
   escala = m.clientWidth / (210 * MM); f.style.transform = `scale(${escala})`; m.style.height = f.offsetHeight * escala + 'px';
 }
-function mede(html) { // altura real, mesmo com a prévia escondida no celular
-  const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:-9999px;top:0;width:210mm;visibility:hidden'; d.innerHTML = html; document.body.appendChild(d);
-  let pt = 11, h; const max = 297 * MM;
-  for (;; pt -= 0.5) { d.style.setProperty('--pt', pt + 'pt'); h = d.firstChild.offsetHeight; if (h <= max || pt <= 10) break; }
-  d.remove();
-  return { pt: h > max && S.modo === 'academico' ? 11 : pt, paginas: Math.max(1, Math.ceil((h - 28 * MM) / (269 * MM))) };
-}
-let sec = [], ult = {};
+const doc = () => ({ nome: S.nome.trim() || 'Seu nome', obj: S.objetivo.trim(), contato: contato().join(' | '), sec });
+let sec = [], ult = {}, notaAtual = null;
 function atualiza() {
-  sec = secoes(); const html = htmlFolha(sec), m = mede(html), f = $('#folha');
+  sec = secoes(); const html = htmlFolha(sec), m = PDF.ajuste(doc(), S.modo !== 'academico'), f = $('#folha');
   f.style.setProperty('--pt', m.pt + 'pt'); f.innerHTML = html; ult = { ...m };
   const algo = sec.length > 0 || S.nome.trim();
   document.body.classList.toggle('tem-folha', !!algo); $('#vazio').hidden = !!algo;
   const c = checar(sec, m.paginas);
-  $('#nota').textContent = `Checagem: ${c.nota} de 100`; $('#medidor').value = c.nota;
-  $('#carimbo').hidden = c.nota < 90;
+  // a nota só aparece quando já existe o que avaliar
+  const pronto = sec.some((x) => x.t === 'Formação acadêmica') && (S.p === PASSOS.length - 1 || sec.some((x) => x.t.startsWith('Exp')));
+  $('#avalia').hidden = !pronto; $('#espera').hidden = pronto;
+  $('#nota').textContent = `Checagem: ${c.nota} de 100`; $('#medidor').value = c.nota; notaAtual = pronto ? c.nota : null;
+  $('#carimbo').hidden = !pronto || c.nota < 90;
   $('#checa').innerHTML = [...c.r].sort((a, b) => a[1] - b[1]).map((x) => `<li class="${x[1] ? 's' : 'n'}"><span>${x[1] ? x[2] : x[3]}</span></li>`).join('');
   $('#vazias').innerHTML = (c.vz.tirou.length ? `<p><b>Tiramos do currículo:</b> ${c.vz.tirou.map(esc).join('; ')}<small>São palavras que todo mundo usa e não provam nada. Se a vaga pedir uma delas, cole o anúncio em “Comparar com a vaga” e ela volta.</small></p>` : '') + (c.vz.troca.length ? `<p><b>Troque estas palavras:</b></p><ul>${c.vz.troca.map((x) => `<li><b>${esc(x.p)}</b>: ${x.d}</li>`).join('')}</ul>` : '');
   $('#compara').innerHTML = c.pv.length ? `<b>Palavras do anúncio</b><ul class="palavras">${c.pv.map((x) => `<li class="${x.tem ? 'tem' : 'falta'}">${x.tem ? '✓' : '+'} ${esc(x.p)}</li>`).join('')}</ul><small>✓ já está no currículo. + falta: só acrescente se for verdade.</small>` : '';
-  if (!document.body.classList.contains('ver')) $('#alterna').textContent = `Ver currículo (${c.nota}/100)`;
+  if (!document.body.classList.contains('ver')) $('#alterna').textContent = 'Ver currículo' + (pronto ? ` (${c.nota}/100)` : '');
   ajusta();
   try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) { /* sem armazenamento */ }
 }
@@ -252,32 +261,60 @@ F.addEventListener('input', (e) => {
   const c = e.target;
   if ('mes' in c.dataset && e.inputType !== 'deleteContentBackward') { const d = c.value.replace(/\D/g, '').slice(0, 6); c.value = d.length >= 2 ? d.slice(0, 2) + '/' + d.slice(2) : d; }
   if (c.name === 'modo') S.modo = c.value;
-  else if (c.dataset.s) S[c.dataset.s] = c.value;
+  else if (c.dataset.s) { S[c.dataset.s] = c.value; if (c.dataset.s === 'nome') delete S.ex; }
   else if (c.dataset.l) S[c.dataset.l][c.dataset.i][c.dataset.k] = c.value;
   logo();
 });
 const refaz = (n) => { $('#l-' + n).innerHTML = lista(n); logo(); };
 F.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.mais) { const n = b.dataset.mais; S[n].push({}); refaz(n); $(`#l-${n} .item:nth-last-child(2) :is(input,select)`).focus(); }
+  if (b.dataset.ir) vai(+b.dataset.ir);
+  else if (b.id === 'segue') { if (S.p < PASSOS.length - 1) vai(S.p + 1); else if (innerWidth < 1000) mostra(true); else $('#lado').scrollIntoView({ behavior: 'smooth' }); }
+  else if (b.id === 'volta') vai(S.p - 1);
+  else if (b.dataset.mais) { const n = b.dataset.mais; S[n].push({}); refaz(n); $(`#l-${n} .item:nth-last-child(2) :is(input,select)`).focus(); }
   else if (b.dataset.tira) { S[b.dataset.tira].splice(+b.dataset.i, 1); refaz(b.dataset.tira); $(`#l-${b.dataset.tira} [data-mais]`).focus(); }
   else if (b.dataset.verbo) { const a = document.getElementById(b.dataset.alvo); a.value = a.value.replace(/\s*$/, '') + (a.value.trim() ? '\n' : '') + b.dataset.verbo + ' '; a.focus(); a.dispatchEvent(new Event('input', { bubbles: true })); }
   else if (b.id === 'puxa') { const r = resumoAuto(); if (r) { S.resumo = r; const a = $('[data-s=resumo]'); a.value = r; a.focus(); logo(); } else { b.textContent = 'Preencha estudos e experiências antes'; } }
   else if (b.id === 'exemplo' || b.id === 'apaga') {
     const usado = S.nome.trim() || sec.length;
     if (usado && !confirm(b.id === 'apaga' ? 'Apagar tudo que você digitou?' : 'O exemplo troca o que você digitou. Continuar?')) return;
-    S = b.id === 'apaga' ? VAZIO() : EXEMPLO(); desenhaForm(); atualiza();
+    S = b.id === 'apaga' ? VAZIO() : { ...EXEMPLO(), ex: 1 }; desenhaForm(); atualiza();
     if (b.id === 'exemplo') mostra(true);
   }
 });
-function mostra(v) { document.body.classList.toggle('ver', v); $('#alterna').textContent = v ? 'Voltar e editar' : 'Ver currículo'; if (innerWidth < 1000) scrollTo(0, 0); atualiza(); }
+function mostra(v) { document.body.classList.toggle('ver', v); $('#alterna').textContent = 'Voltar e editar'; if (innerWidth < 1000) scrollTo(0, 0); atualiza(); }
 $('#alterna').onclick = () => mostra(!document.body.classList.contains('ver'));
 const vazioAviso = () => { if (document.body.classList.contains('tem-folha')) return false; $('#aviso').textContent = 'Preencha seus dados primeiro.'; return true; };
-$('#pdf').onclick = () => { if (vazioAviso()) return; atualiza(); const t0 = document.title; document.title = arquivo(); print(); document.title = t0; };
-$('#word').onclick = () => { if (vazioAviso()) return; atualiza(); const a = document.createElement('a'); a.href = URL.createObjectURL(docx()); a.download = arquivo() + '.docx'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); $('#aviso').textContent = 'Word baixado. Procure na pasta Downloads.'; };
+// Guarda na planilha (uma linha por pessoa) quando a pessoa baixa. O exemplo não é guardado.
+const junto = (a) => a.filter(Boolean).join(', ');
+function guarda() {
+  if (!API_URL || S.ex || !S.nome.trim()) return;
+  const quem = [S.tel, S.email].map((x) => x.trim().toLowerCase());
+  if (!S.id || (S.quem && quem[0] !== S.quem[0] && quem[1] !== S.quem[1])) S.id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+  S.quem = quem; atualiza();
+  const per = (x) => (x.ini ? `(${x.ini} a ${x.fim || 'hoje'})` : x.fim ? `(até ${x.fim})` : '');
+  api({ acao: 'curriculo', id: S.id, dados: {
+    nome: S.nome, celular: S.tel, email: S.email, cidade: S.cidade, vaga: S.objetivo, link: S.link, tipo: S.modo === 'academico' ? 'Acadêmico' : 'Emprego',
+    estudos: S.form.filter((f) => cheio(f, ['grau', 'curso', 'local'])).map((f) => junto([nomeForm(f), f.local, f.sit, per(f), linhas(f.det).join('; ')])).join('\n'),
+    experiencias: S.exp.filter((f) => cheio(f, ['cargo', 'local', 'det'])).map((e) => junto([e.tipo, e.cargo, e.local, per(e), linhas(e.det).join('; ')])).join('\n'),
+    cursos: S.cursos.filter((c) => cheio(c, ['nome'])).map((c) => junto([c.nome, c.local, c.horas, c.ano])).join('\n'),
+    idiomas: S.idiomas.filter((x) => cheio(x, ['nome'])).map((x) => junto([x.nome, x.nivel])).join('\n'),
+    habilidades: S.hab, resumo: S.resumo.trim() || resumoAuto(), premios: S.extra, nota: notaAtual == null ? '' : String(notaAtual) } });
+}
+function baixa(blob, ext) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = arquivo() + ext; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  $('#aviso').textContent = 'Baixado! Procure na pasta Downloads. Não apareceu? Abra o site no Chrome ou no Safari.'; guarda();
+}
+$('#pdf').onclick = () => { if (vazioAviso()) return; atualiza(); baixa(PDF.arquivo(doc(), S.modo !== 'academico'), '.pdf'); };
+$('#word').onclick = () => { if (vazioAviso()) return; atualiza(); baixa(docx(), '.docx'); };
+$('#imprime').onclick = () => { if (vazioAviso()) return; atualiza(); const t0 = document.title; document.title = arquivo(); print(); document.title = t0; };
+$('#comeca').onclick = () => $('#form').scrollIntoView({ behavior: 'smooth' });
+if (API_URL) $('#guarda').innerHTML = 'Ao baixar, o que você digitou fica guardado com a equipe do Tô Contratado. <a href="privacidade.html">Saiba mais</a>';
 addEventListener('resize', ajusta);
 const EXEMPLO = () => ({ ...VAZIO(), nome: 'Marina Exemplo da Silva', objetivo: 'Auxiliar administrativo', cidade: 'Santos, SP', tel: '(13) 90000-0000', email: 'marina.silva@exemplo.com', link: '',
   form: [{ grau: 'Curso técnico', curso: 'Administração', local: 'Escola Técnica Exemplo', ini: '02/2026', fim: '12/2027', sit: 'Em andamento', det: 'Média 9,1 no primeiro ano' }, { grau: 'Ensino médio', local: 'Escola Estadual Exemplo', ini: '02/2023', fim: '12/2025', sit: 'Concluído' }],
   exp: [{ tipo: 'Jovem aprendiz', cargo: 'Aprendiz de escritório', local: 'Mercado Exemplo', ini: '03/2026', det: 'Atendi cerca de 30 clientes por dia no balcão e no telefone\nOrganizei 400 notas fiscais em planilha, com busca por data\nReduzi de 2 dias para 1 o fechamento semanal do estoque' }, { tipo: 'Monitoria', cargo: 'Monitora de Matemática', local: 'Escola Estadual Exemplo', ini: '03/2025', fim: '11/2025', det: 'Ensinei 12 colegas em encontros semanais\nCriei listas de exercícios para as provas do bimestre' }],
   cursos: [{ nome: 'Excel do básico ao intermediário', local: 'Curso online', ano: '2026', horas: '40h' }], idiomas: [{ nome: 'Inglês', nivel: 'Básico' }], hab: 'Excel, atendimento ao cliente, organização de arquivos, Google Planilhas, e-mail profissional' });
+// folha de exemplo do topo
+{ const meu = S; S = EXEMPLO(); $('#mostra').innerHTML = htmlFolha(secoes()); S = meu; }
 atualiza();

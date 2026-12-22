@@ -2,6 +2,14 @@
    Com a API_URL preenchida em comum.js, a lista vem da planilha. */
 'use strict';
 const LOG = [
+  ['22/12/2026', '17:55', '0005-0002', 'Adicionados 28 nomes; aba NOMES passa de 100'],
+  ['22/12/2026', '17:55', '0005-0002', 'Criadas abas KEY, CURRICULOS e CONTATO na planilha'],
+  ['22/12/2026', '17:55', '0005-0002', 'Capa com imagem ao enviar o link no WhatsApp'],
+  ['22/12/2026', '17:55', '0005-0002', 'Página de contato e painel com login da equipe'],
+  ['22/12/2026', '17:55', '0005-0002', 'Dados digitados vão para a planilha ao baixar'],
+  ['22/12/2026', '17:55', '0005-0002', 'Topo novo com currículo pronto e carimbo'],
+  ['22/12/2026', '17:55', '0005-0002', 'Formulário em 5 passos e PDF baixado direto'],
+  ['22/12/2026', '17:31', '0005-0002', 'Pedido: aplicar recomendações e salvar pessoas na planilha'],
   ['22/12/2026', '17:16', '0004-0001', 'Rodapé mostra versões no formato Si e Pla'],
   ['22/12/2026', '16:52', '0003-0001', 'Abreviação de currículo retirada do código e dos nomes'],
   ['22/12/2026', '16:49', '0003-0001', 'Pedido: não usar a abreviação de currículo'],

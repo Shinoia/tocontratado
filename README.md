@@ -4,20 +4,26 @@ Site grátis que transforma estudos e experiências em um currículo simples, em
 
 | Arquivo | O que faz |
 |---|---|
-| `index.html` + `curriculo.js` | Formulário, prévia, checagem de 0 a 100, comparação com a vaga, PDF e Word |
-| `VAZIAS` em `curriculo.js` | Lista de palavras vazias: tira as soltas, avisa as do meio da frase |
-| `dicas.html` | Regras usadas e fontes |
-| `log.html` + `log.js` | LOG com versão do código e da planilha |
-| `privacidade.html` | Os dados ficam só no aparelho da pessoa |
+| `index.html` + `curriculo.js` | Formulário em 5 passos, prévia, checagem, comparação com a vaga e Word |
+| `pdf.js` | Gera o PDF no aparelho, sem biblioteca |
+| `contato.html` | Mensagens para a aba CONTATO |
+| `admin.html` + `admin.js` | Painel: ADMIN vê e corrige contatos; SUPREME também exclui |
+| `dicas.html`, `privacidade.html`, `log.html` + `log.js` | Dicas com fontes, privacidade e LOG |
 | `comum.js` | Topo, rodapé, versões e `API_URL` |
-| `apps-script/Codigo.gs` | Script da planilha (abas LOG, MANUAL e NOMES) |
+| `capa.png` | Imagem que aparece ao enviar o link |
+| `apps-script/Codigo.gs` | Script da planilha |
 
-## Ligar o LOG à planilha (opcional)
+Palavras vazias: lista `VAZIAS` em `curriculo.js`.
+
+## Ligar à planilha
 
 1. Na planilha: Extensões → Apps Script, cole `apps-script/Codigo.gs` e rode **executar**.
-2. Implantar → Nova implantação → App da web → acesso **Qualquer pessoa**.
-3. Cole a URL terminada em `/exec` na linha `API_URL` do `comum.js`.
+2. Digite as senhas na aba KEY, coluna B.
+3. Implantar → Nova implantação → App da web → executar como **Eu**, acesso **Qualquer pessoa**.
+4. Cole a URL terminada em `/exec` na linha `API_URL` do `comum.js`.
 
-Versão: site 0004 · planilha 0001
+Sem a `API_URL`, o site funciona, mas não guarda dados, e Contato e Entrar ficam escondidos.
+
+Versão: site 0005 · planilha 0002
 
 SHINO @CQCFODA
