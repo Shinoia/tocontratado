@@ -2,8 +2,8 @@
 'use strict';
 // Cole aqui a URL do app da web do Apps Script (termina em /exec).
 // Vazio = o site funciona, mas não guarda dados, e Contato e Entrar ficam escondidos.
-const API_URL = '';
-const VERSAO_SITE = '0005';
+const API_URL = 'https://script.google.com/macros/s/AKfycbycFtz2VfscmCjjmOX7HDM0PB-mWfsROSzCn-HoTZ7CyBcWA5txn4pS65fMq89mIda8/exec';
+const VERSAO_SITE = '0006';
 const VERSAO_PLANILHA = '0002';
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

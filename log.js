@@ -2,6 +2,7 @@
    Com a API_URL preenchida em comum.js, a lista vem da planilha. */
 'use strict';
 const LOG = [
+  ['22/12/2026', '17:55', '0006-0002', 'Site ligado à planilha: currículos, contato e login'],
   ['22/12/2026', '17:55', '0005-0002', 'Adicionados 28 nomes; aba NOMES passa de 100'],
   ['22/12/2026', '17:55', '0005-0002', 'Criadas abas KEY, CURRICULOS e CONTATO na planilha'],
   ['22/12/2026', '17:55', '0005-0002', 'Capa com imagem ao enviar o link no WhatsApp'],
