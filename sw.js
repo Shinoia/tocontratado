@@ -1,6 +1,6 @@
 /* Tô Contratado — deixa o app abrir sem internet. Com internet, sempre busca a versão nova. */
-const CAIXA = 'tocontratado-0007';
-const ARQ = ['./', 'index.html', 'dicas.html', 'contato.html', 'privacidade.html', 'log.html', 'estilo.css', 'comum.js', 'curriculo.js', 'pdf.js', 'log.js', 'app.webmanifest', 'icones/app-192.png', 'icones/app-512.png'];
+const CAIXA = 'tocontratado-0008';
+const ARQ = ['./', 'index.html', 'dicas.html', 'contato.html', 'privacidade.html', 'estilo.css', 'comum.js', 'curriculo.js', 'pdf.js', 'app.webmanifest', 'icones/app-192.png', 'icones/app-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CAIXA).then((c) => c.addAll(ARQ.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('tocontratado-') && n !== CAIXA).map((n) => caches.delete(n)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
