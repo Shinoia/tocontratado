@@ -53,10 +53,39 @@ const linhas = (t) => String(t || '').split('\n').map((x) => x.trim()).filter(Bo
 const maius = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 // limpa a frase: tira marcador, "eu", "fui responsável por" e ponto final
 const limpa = (t) => maius(t.replace(/^[-•*–\s]+/, '').replace(/^eu\s+/i, '').replace(/^(fui |era |sou )?respons[aá]vel (por|pela|pelo|pelas|pelos)\s+/i, '').replace(/\s+/g, ' ').replace(/[.;,\s]+$/, ''));
+// ---------- palavras vazias (clichês e termos que só ocupam espaço) ----------
+// [padrão sem acento, o que fazer]. Se a palavra estiver no anúncio da vaga, ela é liberada.
+const VAZIAS = [
+  ['pro-?ativ(?:[oa]s?|idade)', 'conte algo que você fez sem ninguém pedir'],
+  ['dinamic(?:o|a(?! de))|dinamismo', 'diga quais tarefas você dava conta'],
+  ['esforcad[oa]|dedicad[oa]|batalhador[a]?|trabalhador[a]?', 'mostre um resultado do seu esforço'],
+  ['auto-?motivad[oa]|motivad[oa]|apaixonad[oa](?: por desafios?)?', 'conte o que você já fez nessa área'],
+  ['focad[oa](?: em resultados?)?|foco em resultados?|orientad[oa] (?:a|para) resultados?|movid[oa] (?:a|por) (?:resultados?|desafios?)', 'escreva o resultado, com número'],
+  ['perfeccionista|detalhista', 'cite um trabalho que exigia cuidado'],
+  ['(?:pens\\w+ )?fora da caixa|inovador[a]?', 'conte a ideia que você teve e o que mudou'],
+  ['comunicativ[oa]|(?:boa|excelente|otima) comunicacao', 'diga com quem você falava: clientes, turma, público'],
+  ['trabalh\\w+ (?:bem )?em equipe|espirito de equipe', 'diga com quantas pessoas trabalhou e no quê'],
+  ['aprend\\w+ rapido|(?:facilidade|facil) (?:de|em|para) aprend\\w+|rapido aprendizado', 'cite algo que você aprendeu e já usa'],
+  ['multi-?tarefas?|sinergia|lider nat[oa]|pensador[a]? estrategic[oa]', 'troque por um exemplo real'],
+  ['desempregad[oa]', 'tire: as datas já mostram isso'],
+  ['pretensao salarial|salario pretendido', 'tire: só informe se a vaga pedir'],
+  ['referencias (?:a pedido|disponiveis)', 'tire: a empresa pede se precisar'],
+].map(([p, d]) => [new RegExp('\\b(?:' + p + ')\\b', 'g'), d]);
+const SOBRA = new Set('sou eu pessoa profissional muito muita bem bastante e com um uma sempre tenho ser perfil de a o'.split(' '));
+const plano = (t) => String(t).toLowerCase().replace(/[\u00c0-\u017f]/g, (c) => c.normalize('NFD')[0]); // mesmo tamanho do original
+function acha(t) { const v = plano(S.vaga), p = plano(t), out = []; for (const [re, d] of VAZIAS) if (v.search(re) < 0) for (const m of p.matchAll(re)) out.push({ p: String(t).substr(m.index, m[0].length), d }); return out; }
+function soVazia(t) { // a frase inteira é clichê?
+  if (!acha(t).length) return false;
+  const v = plano(S.vaga); let p = plano(t); for (const [re] of VAZIAS) if (v.search(re) < 0) p = p.replace(re, ' ');
+  return (p.match(/[a-z0-9]+/g) || []).every((w) => SOBRA.has(w));
+}
+const partes = (t) => String(t).split(/(?<=[.;!?])\s+|\n+/).map((x) => x.trim()).filter(Boolean);
+const frases = (t) => linhas(t).map(limpa).filter((x) => x && !soVazia(x));
+const itensHab = () => String(S.hab).split(/[,;\n]/).map((x) => x.trim()).filter(Boolean);
 const chaveMes = (m) => { const r = /^(\d{2})\/(\d{4})$/.exec(m || ''); return r ? +r[2] * 100 + +r[1] : 0; };
 const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const mes = (m) => { const r = /^(\d{2})\/(\d{4})$/.exec(m || ''); return r ? `${MES[r[1] - 1] || r[1]} ${r[2]}` : (m || ''); };
-const habs = () => [...new Set(String(S.hab).split(/[,;\n]/).map((x) => x.trim()).filter(Boolean).map(maius))];
+const habs = () => [...new Set(itensHab().filter((x) => !soVazia(x)).map(maius))];
 const cheio = (o, ks) => ks.some((k) => (o[k] || '').trim());
 const nomeForm = (f) => !f.curso ? (f.grau || 'Formação') : f.grau ? `${f.grau} em ${f.curso}` : f.curso;
 const recentes = (arr, atual) => [...arr].sort((a, b) => ((atual(b) ? 1e7 : chaveMes(b.fim)) - (atual(a) ? 1e7 : chaveMes(a.fim))) || chaveMes(b.ini) - chaveMes(a.ini));
@@ -64,7 +93,7 @@ const formacoes = () => recentes(S.form.filter((f) => cheio(f, ['grau', 'curso',
 const experiencias = () => recentes(S.exp.filter((f) => cheio(f, ['cargo', 'local', 'det'])), (f) => !f.fim);
 const junta = (a) => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1];
 function resumoAuto() {
-  const f = formacoes()[0], ex = experiencias(), h = String(S.hab).split(/[,;\n]/).map((x) => x.trim()).filter(Boolean).slice(0, 4), p = [];
+  const f = formacoes()[0], ex = experiencias(), h = itensHab().filter((x) => !soVazia(x)).slice(0, 4), p = [];
   if (f) p.push(`${nomeForm(f)}${f.sit === 'Em andamento' ? ' em andamento' : ''}${f.local ? ` (${f.local})` : ''}.`);
   const cs = [...new Set(ex.map((e) => e.cargo).filter(Boolean))].slice(0, 2);
   if (cs.length) p.push(`Experiência como ${junta(cs.map((c) => c.charAt(0).toLowerCase() + c.slice(1)))}.`);
@@ -73,14 +102,14 @@ function resumoAuto() {
 }
 function secoes() {
   const acad = S.modo === 'academico', out = [];
-  const res = S.resumo.trim() || resumoAuto();
-  const F = formacoes().map((f) => ({ a: nomeForm(f), d: [mes(f.ini), f.sit === 'Em andamento' ? (f.fim ? `previsão ${mes(f.fim)}` : 'em andamento') : mes(f.fim)].filter(Boolean).join(' – '), s: [f.local, f.sit === 'Trancado' ? 'Trancado' : ''].filter(Boolean).join(' · '), b: linhas(f.det).map(limpa) }));
-  const E = experiencias(), it = (e) => ({ a: e.cargo || e.tipo || e.local, d: e.ini ? `${mes(e.ini)} – ${e.fim ? mes(e.fim) : 'atual'}` : mes(e.fim), s: [e.cargo || e.tipo ? e.local : '', e.cargo && e.tipo && e.tipo !== 'Emprego' ? e.tipo : ''].filter(Boolean).join(' · '), b: linhas(e.det).map(limpa).filter(Boolean) });
+  const res = partes(S.resumo).filter((x) => !soVazia(x)).join(' ') || resumoAuto();
+  const F = formacoes().map((f) => ({ a: nomeForm(f), d: [mes(f.ini), f.sit === 'Em andamento' ? (f.fim ? `previsão ${mes(f.fim)}` : 'em andamento') : mes(f.fim)].filter(Boolean).join(' – '), s: [f.local, f.sit === 'Trancado' ? 'Trancado' : ''].filter(Boolean).join(' · '), b: frases(f.det) }));
+  const E = experiencias(), it = (e) => ({ a: e.cargo || e.tipo || e.local, d: e.ini ? `${mes(e.ini)} – ${e.fim ? mes(e.fim) : 'atual'}` : mes(e.fim), s: [e.cargo || e.tipo ? e.local : '', e.cargo && e.tipo && e.tipo !== 'Emprego' ? e.tipo : ''].filter(Boolean).join(' · '), b: frases(e.det) });
   const ehProf = (e) => !e.tipo || PROF.includes(e.tipo);
   const P = E.filter(ehProf).map(it), A = E.filter((e) => !ehProf(e)).map(it);
   const add = (t, x) => { if (x.p ? x.p : (x.itens || []).length) out.push({ t, ...x }); };
   add('Resumo', { p: res });
-  const sF = () => add('Formação acadêmica', { itens: F }), sP = () => add('Experiência profissional', { itens: P }), sA = () => add('Experiência acadêmica e projetos', { itens: A }), sX = () => add('Prêmios e publicações', { itens: linhas(S.extra).length ? [{ b: linhas(S.extra).map(limpa) }] : [] });
+  const sF = () => add('Formação acadêmica', { itens: F }), sP = () => add('Experiência profissional', { itens: P }), sA = () => add('Experiência acadêmica e projetos', { itens: A }), sX = () => add('Prêmios e publicações', { itens: frases(S.extra).length ? [{ b: frases(S.extra) }] : [] });
   // quem já tem 2 empregos mostra o trabalho antes; estudante mostra os estudos antes
   if (acad) { sF(); sA(); sX(); sP(); } else if (P.length >= 2) { sP(); sF(); sA(); } else { sF(); sP(); sA(); }
   const C = S.cursos.filter((c) => cheio(c, ['nome'])).sort((a, b) => (+b.ano || 0) - (+a.ano || 0)).map((c) => [c.nome, c.local, c.horas, c.ano].filter(Boolean).join(', '));
@@ -111,8 +140,13 @@ function palavrasVaga(sec) {
   const orig = {}; (S.vaga.match(/[\p{L}+#]{4,}/gu) || []).forEach((p) => { orig[semAcento(p)] ??= p.toLowerCase(); });
   return [...cont].sort((a, b) => b[1].n - a[1].n).slice(0, 16).map(([r, o]) => ({ p: orig[o.p] || o.p, tem: tem.has(r) }));
 }
+function vazias(sec) { // tiradas sozinhas x as que a pessoa precisa trocar
+  const det = [...S.exp, ...S.form].flatMap((e) => linhas(e.det)), todas = [...itensHab(), ...partes(S.resumo), ...det, ...linhas(S.extra)];
+  const troca = new Map(); acha(sec.flatMap((s) => [s.p || '', ...(s.itens || []).flatMap((i) => i.b)]).join(' \n ')).forEach((x) => troca.set(plano(x.p), x));
+  return { tirou: [...new Set(todas.filter(soVazia))], troca: [...troca.values()] };
+}
 function checar(sec, paginas) {
-  const b = experiencias().flatMap((e) => linhas(e.det).map(limpa)), tudo = [S.nome, S.objetivo, S.resumo, S.extra, S.hab, ...contato(), ...b, ...S.form.map((f) => f.det || '')].join(' ');
+  const b = experiencias().flatMap((e) => frases(e.det)), tudo = [S.nome, S.objetivo, S.resumo, S.extra, S.hab, ...contato(), ...b, ...S.form.map((f) => f.det || '')].join(' ');
   const verbo = b.filter((x) => { const w = semAcento(x.split(' ')[0]); return ACAO.test(w) || ACAO2.includes(w); }).length;
   const mail = S.email.trim(), pv = S.vaga.trim() ? palavrasVaga(sec) : [];
   const r = [
@@ -128,9 +162,11 @@ function checar(sec, paginas) {
     [7, !/\b(cpf|rg|estado civil|solteir[oa]|casad[oa]|religi[aã]o)\b|\d{3}\.\d{3}\.\d{3}-\d{2}/i.test(tudo) && !!S.nome.trim(), 'Sem CPF, RG ou dados pessoais demais', S.nome.trim() ? 'Tire CPF, RG e estado civil: não ajudam e expõem você.' : 'Preencha seus dados sem CPF nem RG.'],
     [5, S.modo === 'academico' ? paginas <= 4 && sec.length > 1 : paginas === 1 && sec.length > 1, S.modo === 'academico' ? 'Tamanho bom' : 'Cabe em uma página', sec.length > 1 ? 'Passou do tamanho: corte o mais antigo.' : 'Preencha mais seções.'],
   ];
+  const vz = vazias(sec);
+  r.push([8, sec.length > 0 && !vz.troca.length, 'Sem palavras vazias', sec.length ? 'Troque as palavras vazias listadas acima.' : 'Preencha para o site procurar palavras vazias.']);
   if (pv.length) r.push([10, pv.filter((x) => x.tem).length / pv.length >= 0.4, 'Fala a língua da vaga', 'Use as palavras do anúncio que forem verdade para você.']);
   const tot = r.reduce((s, x) => s + x[0], 0);
-  return { nota: Math.round(100 * r.filter((x) => x[1]).reduce((s, x) => s + x[0], 0) / tot), r, pv };
+  return { nota: Math.round(100 * r.filter((x) => x[1]).reduce((s, x) => s + x[0], 0) / tot), r, pv, vz };
 }
 
 // ---------- desenha ----------
@@ -158,6 +194,7 @@ function atualiza() {
   $('#nota').textContent = `Checagem: ${c.nota} de 100`; $('#medidor').value = c.nota;
   $('#carimbo').hidden = c.nota < 90;
   $('#checa').innerHTML = [...c.r].sort((a, b) => a[1] - b[1]).map((x) => `<li class="${x[1] ? 's' : 'n'}"><span>${x[1] ? x[2] : x[3]}</span></li>`).join('');
+  $('#vazias').innerHTML = (c.vz.tirou.length ? `<p><b>Tiramos do currículo:</b> ${c.vz.tirou.map(esc).join('; ')}<small>São palavras que todo mundo usa e não provam nada. Se a vaga pedir uma delas, cole o anúncio em “Comparar com a vaga” e ela volta.</small></p>` : '') + (c.vz.troca.length ? `<p><b>Troque estas palavras:</b></p><ul>${c.vz.troca.map((x) => `<li><b>${esc(x.p)}</b>: ${x.d}</li>`).join('')}</ul>` : '');
   $('#compara').innerHTML = c.pv.length ? `<b>Palavras do anúncio</b><ul class="palavras">${c.pv.map((x) => `<li class="${x.tem ? 'tem' : 'falta'}">${x.tem ? '✓' : '+'} ${esc(x.p)}</li>`).join('')}</ul><small>✓ já está no currículo. + falta: só acrescente se for verdade.</small>` : '';
   if (!document.body.classList.contains('ver')) $('#alterna').textContent = `Ver currículo (${c.nota}/100)`;
   ajusta();

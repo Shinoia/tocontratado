@@ -2,6 +2,9 @@
    Com a API_URL preenchida em comum.js, a lista vem da planilha. */
 'use strict';
 const LOG = [
+  ['22/12/2026', '13:25', '0002-0001', 'Dicas explicam como a IA das empresas escolhe currículos'],
+  ['22/12/2026', '13:25', '0002-0001', 'Site tira palavras vazias e sugere trocas'],
+  ['22/12/2026', '13:19', '0002-0001', 'Pedido: evitar palavras que atrapalham na triagem por IA'],
   ['22/12/2026', '02:25', '0001-0001', 'Agendados 50 nomes novos por dia na planilha'],
   ['22/12/2026', '02:25', '0001-0001', 'Adicionados 50 nomes livres na aba NOMES'],
   ['22/12/2026', '02:25', '0001-0001', 'Criada planilha com abas LOG, MANUAL e NOMES'],
