@@ -1,0 +1,15 @@
+/* LOG do site: mais novo no topo, descrição com até 10 palavras.
+   Com a API_URL preenchida em comum.js, a lista vem da planilha. */
+'use strict';
+const LOG = [
+  ['22/12/2026', '02:11', '0001-0001', 'Criada página LOG com versões do site e planilha'],
+  ['22/12/2026', '02:11', '0001-0001', 'Criadas páginas de dicas e privacidade'],
+  ['22/12/2026', '02:11', '0001-0001', 'Criado gerador de currículo com PDF, Word e checagem'],
+  ['22/12/2026', '02:11', '0001-0001', 'Pedido: site que cria currículo com informações acadêmicas'],
+];
+function mostraLog(l, pla) {
+  $('#versoes').textContent = 'Versão do código: ' + VERSAO_SITE + ' · Versão da planilha: ' + pla;
+  $('#linhas').innerHTML = l.map((r) => '<tr>' + r.map((c) => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('');
+}
+mostraLog(LOG, VERSAO_PLANILHA);
+if (API_URL) fetch(API_URL).then((r) => r.json()).then((j) => { if (j.ok) mostraLog(j.log, j.versaoPlanilha); }).catch(() => { /* fica a lista local */ });

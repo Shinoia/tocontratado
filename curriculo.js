@@ -1,0 +1,246 @@
+/* Tô Contratado — formulário, montagem, checagem, PDF e Word. Nada sai do aparelho. */
+'use strict';
+const CHAVE = 'tocontratado_rascunho';
+const VAZIO = () => ({ modo: 'emprego', nome: '', objetivo: '', cidade: '', tel: '', email: '', link: '', resumo: '', form: [{}], exp: [{}], cursos: [], idiomas: [], hab: '', extra: '', vaga: '' });
+let S = VAZIO();
+try { S = Object.assign(S, JSON.parse(localStorage.getItem(CHAVE) || '{}')); } catch (e) { /* sem armazenamento */ }
+
+const GRAUS = ['Ensino fundamental', 'Ensino médio', 'Curso técnico', 'Tecnólogo', 'Graduação', 'Licenciatura', 'Bacharelado', 'Especialização', 'MBA', 'Mestrado', 'Doutorado'];
+const TIPOS = ['Emprego', 'Estágio', 'Jovem aprendiz', 'Trabalho por conta própria', 'Monitoria', 'Iniciação científica', 'Projeto de extensão', 'Projeto da escola ou faculdade', 'Trabalho voluntário'];
+const PROF = TIPOS.slice(0, 4);
+const VERBOS = ['Atendi', 'Organizei', 'Vendi', 'Criei', 'Ensinei', 'Pesquisei', 'Apresentei', 'Coordenei', 'Reduzi', 'Aumentei'];
+const LISTAS = {
+  form: { novo: 'Adicionar formação', campos: [['grau', 'Nível', 'sel', GRAUS], ['curso', 'Curso', 'txt', 'Ex.: Administração (deixe vazio no ensino médio)'], ['local', 'Escola ou faculdade', 'txt', ''], ['ini', 'Começo', 'mes'], ['fim', 'Fim ou previsão', 'mes'], ['sit', 'Situação', 'sel', ['Concluído', 'Em andamento', 'Trancado']], ['det', 'Destaques', 'area', 'Um por linha. Ex.: bolsa por mérito, tema do TCC, média 9,2']] },
+  exp: { novo: 'Adicionar experiência', campos: [['tipo', 'Tipo', 'sel', TIPOS], ['cargo', 'O que você era', 'txt', 'Ex.: Monitor de Matemática'], ['local', 'Empresa, escola ou projeto', 'txt', ''], ['ini', 'Começo', 'mes'], ['fim', 'Fim', 'mes', 'Vazio = até hoje'], ['det', 'O que você fez', 'area', 'Um por linha: ação + o que fez + resultado. Ex.: Atendi 40 clientes por dia no caixa', 1]] },
+  cursos: { novo: 'Adicionar curso', campos: [['nome', 'Curso ou certificado', 'txt', ''], ['local', 'Onde fez', 'txt', ''], ['ano', 'Ano', 'ano'], ['horas', 'Carga horária', 'txt', 'Ex.: 40h']] },
+  idiomas: { novo: 'Adicionar idioma', campos: [['nome', 'Idioma', 'txt', ''], ['nivel', 'Nível', 'sel', ['Básico', 'Intermediário', 'Avançado', 'Fluente', 'Nativo']]] },
+};
+
+// ---------- formulário ----------
+let uid = 0;
+function campo([k, rot, tipo, ex, verbos], v, attr) {
+  const id = 'c' + (++uid), at = `id="${id}" ${attr} data-k="${k}"`;
+  if (tipo === 'sel') return `<label>${rot}<select ${at}><option value="">Escolha</option>${ex.map((o) => `<option${o === v ? ' selected' : ''}>${o}</option>`).join('')}</select></label>`;
+  const aj = ex ? `<small>${esc(ex)}</small>` : '';
+  if (tipo === 'area') return `<div class="cheio"><label>${rot}<textarea ${at}>${esc(v)}</textarea>${aj}</label>${verbos ? `<div class="linha verbos" style="margin-top:8px" aria-label="Começar linha com">${VERBOS.map((x) => `<button type="button" class="leve" data-verbo="${x}" data-alvo="${id}">${x}</button>`).join('')}</div>` : ''}</div>`;
+  if (tipo === 'mes') return `<label>${rot}<input ${at} value="${esc(v)}" inputmode="numeric" maxlength="7" placeholder="mm/aaaa" data-mes>${aj}</label>`;
+  if (tipo === 'ano') return `<label>${rot}<input ${at} value="${esc(v)}" inputmode="numeric" maxlength="4" placeholder="aaaa"></label>`;
+  return `<label>${rot}<input ${at} value="${esc(v)}">${aj}</label>`;
+}
+function lista(n) {
+  const L = LISTAS[n];
+  return S[n].map((it, i) => `<div class="item"><div class="grade">${L.campos.map((c) => campo(c, it[c[0]] || '', `data-l="${n}" data-i="${i}"`)).join('')}</div><div><button type="button" class="tira" data-tira="${n}" data-i="${i}">Remover este</button></div></div>`).join('')
+    + `<div><button type="button" class="leve" data-mais="${n}">${L.novo}</button></div>`;
+}
+const simples = (k, rot, ex, extra = '', cls = '') => `<label class="${cls}">${rot}<input data-s="${k}" value="${esc(S[k])}" ${extra}>${ex ? `<small>${ex}</small>` : ''}</label>`;
+const area = (k, rot, ex) => `<label>${rot}<textarea data-s="${k}">${esc(S[k])}</textarea><small>${ex}</small></label>`;
+function passo(id, t, sub, html, abre) { return `<details class="passo" id="p-${id}"${abre ? ' open' : ''}><summary>${t} <span>${sub}</span></summary><div class="dentro">${html}</div></details>`; }
+function desenhaForm() {
+  $('#form').innerHTML = `<fieldset><legend>Para que é o currículo?</legend>
+  <label class="op"><input type="radio" name="modo" value="emprego"${S.modo === 'emprego' ? ' checked' : ''}><span>Emprego, estágio ou jovem aprendiz<small>Uma página, direto ao ponto.</small></span></label>
+  <label class="op"><input type="radio" name="modo" value="academico"${S.modo === 'academico' ? ' checked' : ''}><span>Bolsa, mestrado ou área acadêmica<small>Estudos e pesquisa primeiro, pode passar de uma página.</small></span></label></fieldset>`
+  + passo('dados', 'Seus dados', '', `<div class="grade">${simples('nome', 'Nome completo', '', 'autocomplete="name"', 'cheio')}${simples('objetivo', 'Vaga ou área que você quer', 'Ex.: Auxiliar administrativo', '', 'cheio')}${simples('tel', 'Celular', '', 'inputmode="tel" autocomplete="tel"')}${simples('email', 'E-mail', '', 'type="email" autocomplete="email"')}${simples('cidade', 'Cidade e estado', 'Ex.: Santos, SP. Não precisa do endereço.')}${simples('link', 'LinkedIn, Lattes ou site', 'Se tiver')}</div>`, 1)
+  + passo('form', 'Estudos', '', `<div id="l-form">${lista('form')}</div>`)
+  + passo('exp', 'Experiências', 'vale monitoria, projeto e voluntariado', `<div id="l-exp">${lista('exp')}</div>`)
+  + passo('cursos', 'Cursos e idiomas', 'se tiver', `<div id="l-cursos">${lista('cursos')}</div><div id="l-idiomas">${lista('idiomas')}</div>`)
+  + passo('hab', 'Habilidades e resumo', '', area('hab', 'Habilidades', 'Separe por vírgula. Ex.: Excel, atendimento, Canva, inglês técnico') + area('resumo', 'Resumo', 'Vazio = o site escreve um para você com o que já foi preenchido.') + '<div><button type="button" class="leve" id="puxa">Trazer o resumo automático para eu editar</button></div>' + area('extra', 'Prêmios e publicações', 'Um por linha, se tiver.'))
+  + passo('vaga', 'Comparar com a vaga', 'opcional', area('vaga', 'Cole aqui o anúncio da vaga', 'O site mostra quais palavras do anúncio já estão no seu currículo.') + '<div id="compara" aria-live="polite"></div>')
+  + `<div class="linha"><button type="button" class="leve" id="exemplo">Ver um exemplo</button><button type="button" class="tira" id="apaga">Apagar tudo deste aparelho</button></div>`;
+}
+
+// ---------- montagem ----------
+const linhas = (t) => String(t || '').split('\n').map((x) => x.trim()).filter(Boolean);
+const maius = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+// limpa a frase: tira marcador, "eu", "fui responsável por" e ponto final
+const limpa = (t) => maius(t.replace(/^[-•*–\s]+/, '').replace(/^eu\s+/i, '').replace(/^(fui |era |sou )?respons[aá]vel (por|pela|pelo|pelas|pelos)\s+/i, '').replace(/\s+/g, ' ').replace(/[.;,\s]+$/, ''));
+const chaveMes = (m) => { const r = /^(\d{2})\/(\d{4})$/.exec(m || ''); return r ? +r[2] * 100 + +r[1] : 0; };
+const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const mes = (m) => { const r = /^(\d{2})\/(\d{4})$/.exec(m || ''); return r ? `${MES[r[1] - 1] || r[1]} ${r[2]}` : (m || ''); };
+const habs = () => [...new Set(String(S.hab).split(/[,;\n]/).map((x) => x.trim()).filter(Boolean).map(maius))];
+const cheio = (o, ks) => ks.some((k) => (o[k] || '').trim());
+const nomeForm = (f) => !f.curso ? (f.grau || 'Formação') : f.grau ? `${f.grau} em ${f.curso}` : f.curso;
+const recentes = (arr, atual) => [...arr].sort((a, b) => ((atual(b) ? 1e7 : chaveMes(b.fim)) - (atual(a) ? 1e7 : chaveMes(a.fim))) || chaveMes(b.ini) - chaveMes(a.ini));
+const formacoes = () => recentes(S.form.filter((f) => cheio(f, ['grau', 'curso', 'local'])), (f) => f.sit === 'Em andamento');
+const experiencias = () => recentes(S.exp.filter((f) => cheio(f, ['cargo', 'local', 'det'])), (f) => !f.fim);
+const junta = (a) => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1];
+function resumoAuto() {
+  const f = formacoes()[0], ex = experiencias(), h = String(S.hab).split(/[,;\n]/).map((x) => x.trim()).filter(Boolean).slice(0, 4), p = [];
+  if (f) p.push(`${nomeForm(f)}${f.sit === 'Em andamento' ? ' em andamento' : ''}${f.local ? ` (${f.local})` : ''}.`);
+  const cs = [...new Set(ex.map((e) => e.cargo).filter(Boolean))].slice(0, 2);
+  if (cs.length) p.push(`Experiência como ${junta(cs.map((c) => c.charAt(0).toLowerCase() + c.slice(1)))}.`);
+  if (h.length) p.push(`Conhecimento em ${junta(h)}.`);
+  return p.length > 1 ? p.join(' ') : '';
+}
+function secoes() {
+  const acad = S.modo === 'academico', out = [];
+  const res = S.resumo.trim() || resumoAuto();
+  const F = formacoes().map((f) => ({ a: nomeForm(f), d: [mes(f.ini), f.sit === 'Em andamento' ? (f.fim ? `previsão ${mes(f.fim)}` : 'em andamento') : mes(f.fim)].filter(Boolean).join(' – '), s: [f.local, f.sit === 'Trancado' ? 'Trancado' : ''].filter(Boolean).join(' · '), b: linhas(f.det).map(limpa) }));
+  const E = experiencias(), it = (e) => ({ a: e.cargo || e.tipo || e.local, d: e.ini ? `${mes(e.ini)} – ${e.fim ? mes(e.fim) : 'atual'}` : mes(e.fim), s: [e.cargo || e.tipo ? e.local : '', e.cargo && e.tipo && e.tipo !== 'Emprego' ? e.tipo : ''].filter(Boolean).join(' · '), b: linhas(e.det).map(limpa).filter(Boolean) });
+  const ehProf = (e) => !e.tipo || PROF.includes(e.tipo);
+  const P = E.filter(ehProf).map(it), A = E.filter((e) => !ehProf(e)).map(it);
+  const add = (t, x) => { if (x.p ? x.p : (x.itens || []).length) out.push({ t, ...x }); };
+  add('Resumo', { p: res });
+  const sF = () => add('Formação acadêmica', { itens: F }), sP = () => add('Experiência profissional', { itens: P }), sA = () => add('Experiência acadêmica e projetos', { itens: A }), sX = () => add('Prêmios e publicações', { itens: linhas(S.extra).length ? [{ b: linhas(S.extra).map(limpa) }] : [] });
+  // quem já tem 2 empregos mostra o trabalho antes; estudante mostra os estudos antes
+  if (acad) { sF(); sA(); sX(); sP(); } else if (P.length >= 2) { sP(); sF(); sA(); } else { sF(); sP(); sA(); }
+  const C = S.cursos.filter((c) => cheio(c, ['nome'])).sort((a, b) => (+b.ano || 0) - (+a.ano || 0)).map((c) => [c.nome, c.local, c.horas, c.ano].filter(Boolean).join(', '));
+  add('Cursos e certificados', { itens: C.length ? [{ b: C }] : [] });
+  add('Habilidades', { p: habs().join(', ') });
+  add('Idiomas', { p: S.idiomas.filter((i) => cheio(i, ['nome'])).map((i) => i.nome + (i.nivel ? ` (${i.nivel.toLowerCase()})` : '')).join(', ') });
+  if (!acad) sX();
+  return out;
+}
+const contato = () => [S.cidade, S.tel, S.email, S.link.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')].map((x) => x.trim()).filter(Boolean);
+
+function htmlCV(sec) {
+  return `<table class="cv" role="presentation"><thead><tr><td class="esp"></td></tr></thead><tbody><tr><td><div class="corpo"><h2>${esc(S.nome.trim() || 'Seu nome')}</h2>${S.objetivo.trim() ? `<p class="obj">${esc(S.objetivo.trim())}</p>` : ''}<p class="cont">${contato().map(esc).join(' | ')}</p>`
+    + sec.map((s) => `<h3>${esc(s.t.toUpperCase())}</h3>` + (s.p ? `<p>${esc(s.p)}</p>` : s.itens.map((i) => `<div class="it">${i.a ? `<div class="cab"><b>${esc(i.a)}</b><span>${esc(i.d)}</span></div>` : ''}${i.s ? `<div>${esc(i.s)}</div>` : ''}${i.b.length ? `<ul>${i.b.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}</div>`).join(''))).join('')
+    + '</div></td></tr></tbody><tfoot><tr><td class="esp"></td></tr></tfoot></table>';
+}
+
+// ---------- checagem ----------
+const semAcento = (t) => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const ACAO = /(ei|i|eu|ou|iu|ando|endo|indo|ar|er|ir|cao|sao|mento|agem|oes)$/;
+const ACAO2 = ['apoio', 'suporte', 'controle', 'monitoria', 'venda', 'vendas', 'fiz', 'fui', 'limpeza', 'entrega', 'pesquisa', 'leitura', 'analise', 'estudo', 'aulas'];
+const STOP = new Set('para com como mais pela pelo pelas pelos dos das nos nas uma umas uns que sera seja ser ter tem estar esta este essa esse sao somos nossa nosso voce sua seu suas seus vaga vagas empresa trabalho trabalhar area areas buscamos procuramos profissional profissionais candidato candidatos requisitos beneficios salario local horario segunda sexta sabado experiencia conhecimento conhecimentos desejavel necessario atividades responsabilidades vale transporte refeicao alimentacao plano saude odontologico contratacao regime sobre entre todos todas toda todo cada onde quando ainda tambem muito boa bom ate por sem outros outras demais oferecemos envie curriculo interessados anos ano dias dia mes horas hora completo presencial'.split(' '));
+function textoCV(sec) { return [S.nome, S.objetivo, ...sec.flatMap((s) => [s.t, s.p || '', ...(s.itens || []).flatMap((i) => [i.a, i.s, ...i.b])])].join(' '); }
+function palavrasVaga(sec) {
+  const cont = new Map();
+  (semAcento(S.vaga).match(/[a-z][a-z+#]{3,}/g) || []).forEach((p) => { if (!STOP.has(p)) { const r = p.slice(0, 6), o = cont.get(r) || { p, n: 0 }; o.n++; cont.set(r, o); } });
+  const cv = (semAcento(textoCV(sec)).match(/[a-z][a-z+#]{3,}/g) || []).map((p) => p.slice(0, 6)), tem = new Set(cv);
+  const orig = {}; (S.vaga.match(/[\p{L}+#]{4,}/gu) || []).forEach((p) => { orig[semAcento(p)] ??= p.toLowerCase(); });
+  return [...cont].sort((a, b) => b[1].n - a[1].n).slice(0, 16).map(([r, o]) => ({ p: orig[o.p] || o.p, tem: tem.has(r) }));
+}
+function checar(sec, paginas) {
+  const b = experiencias().flatMap((e) => linhas(e.det).map(limpa)), tudo = [S.nome, S.objetivo, S.resumo, S.extra, S.hab, ...contato(), ...b, ...S.form.map((f) => f.det || '')].join(' ');
+  const verbo = b.filter((x) => { const w = semAcento(x.split(' ')[0]); return ACAO.test(w) || ACAO2.includes(w); }).length;
+  const mail = S.email.trim(), pv = S.vaga.trim() ? palavrasVaga(sec) : [];
+  const r = [
+    [8, S.nome.trim().includes(' '), 'Nome completo', 'Coloque nome e sobrenome.'],
+    [10, S.tel.replace(/\D/g, '').length >= 10 && /^\S+@\S+\.\S+$/.test(mail), 'Celular com DDD e e-mail', 'Preencha celular com DDD e um e-mail válido.'],
+    [5, !!mail && !/\d{5,}|gat[ao]|lind[ao]|delicia|princes|louc[ao]|zoeira/i.test(mail), 'E-mail com cara profissional', 'Use um e-mail simples, com seu nome.'],
+    [10, !!S.objetivo.trim(), 'Vaga ou área definida', 'Diga qual vaga ou área você quer.'],
+    [12, formacoes().some((f) => f.local && (f.fim || f.sit === 'Em andamento')), 'Estudos com escola e data', 'Preencha escola e data nos estudos.'],
+    [12, b.length >= 2, 'Experiências explicadas', 'Conte ao menos 2 coisas que você fez. Vale projeto escolar e voluntariado.'],
+    [10, b.length > 0 && verbo / b.length >= 0.7, 'Frases começam com ação', 'Comece cada frase com uma ação: atendi, organizei, criei.'],
+    [13, b.some((x) => /\d/.test(x)), 'Tem números que provam resultado', 'Ponha pelo menos um número: quantas pessoas, quanto tempo, quanto melhorou.'],
+    [8, habs().length >= 4, 'Quatro habilidades ou mais', 'Liste pelo menos 4 habilidades que você tem mesmo.'],
+    [7, !/\b(cpf|rg|estado civil|solteir[oa]|casad[oa]|religi[aã]o)\b|\d{3}\.\d{3}\.\d{3}-\d{2}/i.test(tudo) && !!S.nome.trim(), 'Sem CPF, RG ou dados pessoais demais', S.nome.trim() ? 'Tire CPF, RG e estado civil: não ajudam e expõem você.' : 'Preencha seus dados sem CPF nem RG.'],
+    [5, S.modo === 'academico' ? paginas <= 4 && sec.length > 1 : paginas === 1 && sec.length > 1, S.modo === 'academico' ? 'Tamanho bom' : 'Cabe em uma página', sec.length > 1 ? 'Passou do tamanho: corte o mais antigo.' : 'Preencha mais seções.'],
+  ];
+  if (pv.length) r.push([10, pv.filter((x) => x.tem).length / pv.length >= 0.4, 'Fala a língua da vaga', 'Use as palavras do anúncio que forem verdade para você.']);
+  const tot = r.reduce((s, x) => s + x[0], 0);
+  return { nota: Math.round(100 * r.filter((x) => x[1]).reduce((s, x) => s + x[0], 0) / tot), r, pv };
+}
+
+// ---------- desenha ----------
+const MM = 96 / 25.4;
+let escala = 1;
+function ajusta() {
+  const m = $('#moldura'), f = $('#folha');
+  if (!m.clientWidth) return;
+  escala = m.clientWidth / (210 * MM); f.style.transform = `scale(${escala})`; m.style.height = f.offsetHeight * escala + 'px';
+}
+function mede(html) { // altura real, mesmo com a prévia escondida no celular
+  const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:-9999px;top:0;width:210mm;visibility:hidden'; d.innerHTML = html; document.body.appendChild(d);
+  let pt = 11, h; const max = 297 * MM;
+  for (;; pt -= 0.5) { d.style.setProperty('--pt', pt + 'pt'); h = d.firstChild.offsetHeight; if (h <= max || pt <= 10) break; }
+  d.remove();
+  return { pt: h > max && S.modo === 'academico' ? 11 : pt, paginas: Math.max(1, Math.ceil((h - 28 * MM) / (269 * MM))) };
+}
+let sec = [], ult = {};
+function atualiza() {
+  sec = secoes(); const html = htmlCV(sec), m = mede(html), f = $('#folha');
+  f.style.setProperty('--pt', m.pt + 'pt'); f.innerHTML = html; ult = { ...m };
+  const algo = sec.length > 0 || S.nome.trim();
+  document.body.classList.toggle('tem-cv', !!algo); $('#vazio').hidden = !!algo;
+  const c = checar(sec, m.paginas);
+  $('#nota').textContent = `Checagem: ${c.nota} de 100`; $('#medidor').value = c.nota;
+  $('#carimbo').hidden = c.nota < 90;
+  $('#checa').innerHTML = [...c.r].sort((a, b) => a[1] - b[1]).map((x) => `<li class="${x[1] ? 's' : 'n'}"><span>${x[1] ? x[2] : x[3]}</span></li>`).join('');
+  $('#compara').innerHTML = c.pv.length ? `<b>Palavras do anúncio</b><ul class="palavras">${c.pv.map((x) => `<li class="${x.tem ? 'tem' : 'falta'}">${x.tem ? '✓' : '+'} ${esc(x.p)}</li>`).join('')}</ul><small>✓ já está no currículo. + falta: só acrescente se for verdade.</small>` : '';
+  if (!document.body.classList.contains('ver')) $('#alterna').textContent = `Ver currículo (${c.nota}/100)`;
+  ajusta();
+  try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) { /* sem armazenamento */ }
+}
+let t; const logo = () => { clearTimeout(t); t = setTimeout(atualiza, 200); };
+
+// ---------- Word (.docx de verdade, sem biblioteca) ----------
+const CRC = (() => { const T = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; }); return (u) => { let c = ~0; for (const b of u) c = T[(c ^ b) & 255] ^ (c >>> 8); return ~c >>> 0; }; })();
+function zip(arqs) {
+  const enc = new TextEncoder(), partes = [], dir = []; let pos = 0, tamDir = 0;
+  for (const [nome, txt] of arqs) {
+    const n = enc.encode(nome), d = enc.encode(txt), h = new DataView(new ArrayBuffer(30)), c = new DataView(new ArrayBuffer(46)), crc = CRC(d);
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x800, true); h.setUint16(12, 0x21, true); h.setUint32(14, crc, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, n.length, true);
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x800, true); c.setUint16(14, 0x21, true); c.setUint32(16, crc, true); c.setUint32(20, d.length, true); c.setUint32(24, d.length, true); c.setUint16(28, n.length, true); c.setUint32(42, pos, true);
+    partes.push(h.buffer, n, d); dir.push(c.buffer, n); pos += 30 + n.length + d.length; tamDir += 46 + n.length;
+  }
+  const f = new DataView(new ArrayBuffer(22)); f.setUint32(0, 0x06054b50, true); f.setUint16(8, arqs.length, true); f.setUint16(10, arqs.length, true); f.setUint32(12, tamDir, true); f.setUint32(16, pos, true);
+  return new Blob([...partes, ...dir, f.buffer], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+}
+function docx() {
+  const x = (s) => esc(String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '')), meio = Math.round((ult.pt || 11) * 2);
+  const run = (s, neg, tam) => `<w:r><w:rPr>${neg ? '<w:b/>' : ''}${tam ? `<w:sz w:val="${tam}"/>` : ''}</w:rPr><w:t xml:space="preserve">${x(s)}</w:t></w:r>`;
+  const p = (c, pr = '') => `<w:p><w:pPr>${pr}</w:pPr>${c}</w:p>`;
+  let b = p(run(S.nome.trim() || 'Seu nome', 1, Math.round(meio * 1.75)), '<w:spacing w:after="20"/>');
+  if (S.objetivo.trim()) b += p(run(S.objetivo.trim(), 1), '<w:spacing w:after="40"/>');
+  b += p(run(contato().join(' | ')), '<w:spacing w:after="40"/>');
+  for (const s of sec) {
+    b += p(run(s.t.toUpperCase()), '<w:pStyle w:val="Heading1"/>');
+    if (s.p) b += p(run(s.p), '<w:spacing w:after="40"/>');
+    for (const i of s.itens || []) {
+      if (i.a) b += p(run(i.a, 1) + (i.d ? '<w:r><w:tab/></w:r>' + run(i.d) : ''), '<w:keepNext/><w:tabs><w:tab w:val="right" w:pos="9978"/></w:tabs>');
+      if (i.s) b += p(run(i.s));
+      i.b.forEach((q) => { b += p(run(q), '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>'); });
+      b += p('', '<w:spacing w:after="0" w:line="100" w:lineRule="exact"/>');
+    }
+  }
+  const N = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"', H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', M = 'application/vnd.openxmlformats-officedocument.wordprocessingml.';
+  return zip([
+    ['[Content_Types].xml', `${H}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="${M}document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${M}styles+xml"/><Override PartName="/word/numbering.xml" ContentType="${M}numbering+xml"/></Types>`],
+    ['_rels/.rels', `${H}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Type="${R}/officeDocument" Target="word/document.xml"/></Relationships>`],
+    ['word/_rels/document.xml.rels', `${H}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Type="${R}/styles" Target="styles.xml"/><Relationship Id="r2" Type="${R}/numbering" Target="numbering.xml"/></Relationships>`],
+    ['word/styles.xml', `${H}<w:styles ${N}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="${meio}"/><w:lang w:val="pt-BR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:pPr><w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="000000"/></w:pBdr><w:spacing w:before="200" w:after="80"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/></w:rPr></w:style></w:styles>`],
+    ['word/numbering.xml', `${H}<w:numbering ${N}><w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="•"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="284" w:hanging="227"/></w:pPr></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>`],
+    ['word/document.xml', `${H}<w:document ${N}><w:body>${b}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="794" w:right="964" w:bottom="794" w:left="964" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr></w:body></w:document>`],
+  ]);
+}
+const arquivo = () => 'Curriculo ' + (S.nome.trim().replace(/[^\p{L}\d ]/gu, '') || 'Meu');
+
+// ---------- eventos ----------
+desenhaForm();
+const F = $('#form');
+F.addEventListener('submit', (e) => e.preventDefault());
+F.addEventListener('input', (e) => {
+  const c = e.target;
+  if ('mes' in c.dataset && e.inputType !== 'deleteContentBackward') { const d = c.value.replace(/\D/g, '').slice(0, 6); c.value = d.length >= 2 ? d.slice(0, 2) + '/' + d.slice(2) : d; }
+  if (c.name === 'modo') S.modo = c.value;
+  else if (c.dataset.s) S[c.dataset.s] = c.value;
+  else if (c.dataset.l) S[c.dataset.l][c.dataset.i][c.dataset.k] = c.value;
+  logo();
+});
+const refaz = (n) => { $('#l-' + n).innerHTML = lista(n); logo(); };
+F.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.mais) { const n = b.dataset.mais; S[n].push({}); refaz(n); $(`#l-${n} .item:nth-last-child(2) :is(input,select)`).focus(); }
+  else if (b.dataset.tira) { S[b.dataset.tira].splice(+b.dataset.i, 1); refaz(b.dataset.tira); $(`#l-${b.dataset.tira} [data-mais]`).focus(); }
+  else if (b.dataset.verbo) { const a = document.getElementById(b.dataset.alvo); a.value = a.value.replace(/\s*$/, '') + (a.value.trim() ? '\n' : '') + b.dataset.verbo + ' '; a.focus(); a.dispatchEvent(new Event('input', { bubbles: true })); }
+  else if (b.id === 'puxa') { const r = resumoAuto(); if (r) { S.resumo = r; const a = $('[data-s=resumo]'); a.value = r; a.focus(); logo(); } else { b.textContent = 'Preencha estudos e experiências antes'; } }
+  else if (b.id === 'exemplo' || b.id === 'apaga') {
+    const usado = S.nome.trim() || sec.length;
+    if (usado && !confirm(b.id === 'apaga' ? 'Apagar tudo que você digitou?' : 'O exemplo troca o que você digitou. Continuar?')) return;
+    S = b.id === 'apaga' ? VAZIO() : EXEMPLO(); desenhaForm(); atualiza();
+    if (b.id === 'exemplo') mostra(true);
+  }
+});
+function mostra(v) { document.body.classList.toggle('ver', v); $('#alterna').textContent = v ? 'Voltar e editar' : 'Ver currículo'; if (innerWidth < 1000) scrollTo(0, 0); atualiza(); }
+$('#alterna').onclick = () => mostra(!document.body.classList.contains('ver'));
+const vazioAviso = () => { if (document.body.classList.contains('tem-cv')) return false; $('#aviso').textContent = 'Preencha seus dados primeiro.'; return true; };
+$('#pdf').onclick = () => { if (vazioAviso()) return; atualiza(); const t0 = document.title; document.title = arquivo(); print(); document.title = t0; };
+$('#word').onclick = () => { if (vazioAviso()) return; atualiza(); const a = document.createElement('a'); a.href = URL.createObjectURL(docx()); a.download = arquivo() + '.docx'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); $('#aviso').textContent = 'Word baixado. Procure na pasta Downloads.'; };
+addEventListener('resize', ajusta);
+const EXEMPLO = () => ({ ...VAZIO(), nome: 'Marina Exemplo da Silva', objetivo: 'Auxiliar administrativo', cidade: 'Santos, SP', tel: '(13) 90000-0000', email: 'marina.silva@exemplo.com', link: '',
+  form: [{ grau: 'Curso técnico', curso: 'Administração', local: 'Escola Técnica Exemplo', ini: '02/2026', fim: '12/2027', sit: 'Em andamento', det: 'Média 9,1 no primeiro ano' }, { grau: 'Ensino médio', local: 'Escola Estadual Exemplo', ini: '02/2023', fim: '12/2025', sit: 'Concluído' }],
+  exp: [{ tipo: 'Jovem aprendiz', cargo: 'Aprendiz de escritório', local: 'Mercado Exemplo', ini: '03/2026', det: 'Atendi cerca de 30 clientes por dia no balcão e no telefone\nOrganizei 400 notas fiscais em planilha, com busca por data\nReduzi de 2 dias para 1 o fechamento semanal do estoque' }, { tipo: 'Monitoria', cargo: 'Monitora de Matemática', local: 'Escola Estadual Exemplo', ini: '03/2025', fim: '11/2025', det: 'Ensinei 12 colegas em encontros semanais\nCriei listas de exercícios para as provas do bimestre' }],
+  cursos: [{ nome: 'Excel do básico ao intermediário', local: 'Curso online', ano: '2026', horas: '40h' }], idiomas: [{ nome: 'Inglês', nivel: 'Básico' }], hab: 'Excel, atendimento ao cliente, organização de arquivos, Google Planilhas, e-mail profissional' });
+atualiza();
