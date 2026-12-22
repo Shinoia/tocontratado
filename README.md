@@ -10,6 +10,7 @@ Site grátis que transforma estudos e experiências em um currículo simples, em
 | `admin.html` + `admin.js` | Painel: ADMIN vê e corrige contatos; SUPREME também exclui |
 | `dicas.html`, `privacidade.html`, `log.html` + `log.js` | Dicas com fontes, privacidade e LOG |
 | `comum.js` | Topo, rodapé, versões e `API_URL` |
+| `app.webmanifest`, `sw.js`, `icones/` | App instalável; ao mudar a versão, troque também o número em `sw.js` |
 | `capa.png` | Imagem que aparece ao enviar o link |
 | `apps-script/Codigo.gs` | Script da planilha |
 
@@ -24,6 +25,6 @@ Palavras vazias: lista `VAZIAS` em `curriculo.js`.
 
 Sem a `API_URL`, o site funciona, mas não guarda dados, e Contato e Entrar ficam escondidos.
 
-Versão: site 0006 · planilha 0002
+Versão: site 0007 · planilha 0002
 
 SHINO @CQCFODA

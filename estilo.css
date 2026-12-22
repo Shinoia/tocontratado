@@ -86,3 +86,9 @@ body.tem-folha #moldura{height:auto!important;border:0;overflow:visible}body.tem
 .painel{padding-block:28px 48px}.painel form{max-width:420px;display:grid;gap:12px}
 .fichas{display:grid;gap:10px;margin-top:16px}.fichas details{border:1px solid var(--line);border-radius:8px;padding:10px 14px}.fichas summary{cursor:pointer;font-weight:700}.fichas summary span{font-weight:400;color:var(--mut)}
 .fichas dl{display:grid;grid-template-columns:minmax(90px,auto) minmax(0,1fr);gap:6px 14px;margin:12px 0}.fichas dt{font-weight:700}.fichas dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+
+/* instalar app */
+#instala{min-height:40px;padding:4px 14px;font-size:15px}
+#como{border:0;border-radius:12px;padding:24px;width:min(420px,calc(100vw - 32px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgb(0 0 0/.4)}#como::backdrop{background:rgb(0 0 0/.55)}
+#como ol{padding-left:1.3em;margin:14px 0 20px;display:grid;gap:10px}
+@media(max-width:480px){header .wrap{gap:0 12px}header nav{order:3;width:100%}}

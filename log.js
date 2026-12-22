@@ -2,6 +2,9 @@
    Com a API_URL preenchida em comum.js, a lista vem da planilha. */
 'use strict';
 const LOG = [
+  ['22/12/2026', '18:15', '0007-0002', 'App abre sem internet e envia dados depois'],
+  ['22/12/2026', '18:15', '0007-0002', 'Botão Instalar app para celular e computador'],
+  ['22/12/2026', '18:06', '0007-0002', 'Pedido: botão para instalar app'],
   ['22/12/2026', '17:55', '0006-0002', 'Site ligado à planilha: currículos, contato e login'],
   ['22/12/2026', '17:55', '0005-0002', 'Adicionados 28 nomes; aba NOMES passa de 100'],
   ['22/12/2026', '17:55', '0005-0002', 'Criadas abas KEY, CURRICULOS e CONTATO na planilha'],

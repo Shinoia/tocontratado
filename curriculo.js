@@ -207,8 +207,9 @@ function atualiza() {
   $('#compara').innerHTML = c.pv.length ? `<b>Palavras do anúncio</b><ul class="palavras">${c.pv.map((x) => `<li class="${x.tem ? 'tem' : 'falta'}">${x.tem ? '✓' : '+'} ${esc(x.p)}</li>`).join('')}</ul><small>✓ já está no currículo. + falta: só acrescente se for verdade.</small>` : '';
   if (!document.body.classList.contains('ver')) $('#alterna').textContent = 'Ver currículo' + (pronto ? ` (${c.nota}/100)` : '');
   ajusta();
-  try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) { /* sem armazenamento */ }
+  grava();
 }
+function grava() { try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) { /* sem armazenamento */ } }
 let t; const logo = () => { clearTimeout(t); t = setTimeout(atualiza, 200); };
 
 // ---------- Word (.docx de verdade, sem biblioteca) ----------
@@ -293,13 +294,14 @@ function guarda() {
   if (!S.id || (S.quem && quem[0] !== S.quem[0] && quem[1] !== S.quem[1])) S.id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
   S.quem = quem; atualiza();
   const per = (x) => (x.ini ? `(${x.ini} a ${x.fim || 'hoje'})` : x.fim ? `(até ${x.fim})` : '');
+  S.pend = 1; grava(); // sem internet, tenta de novo quando ela voltar
   api({ acao: 'curriculo', id: S.id, dados: {
     nome: S.nome, celular: S.tel, email: S.email, cidade: S.cidade, vaga: S.objetivo, link: S.link, tipo: S.modo === 'academico' ? 'Acadêmico' : 'Emprego',
     estudos: S.form.filter((f) => cheio(f, ['grau', 'curso', 'local'])).map((f) => junto([nomeForm(f), f.local, f.sit, per(f), linhas(f.det).join('; ')])).join('\n'),
     experiencias: S.exp.filter((f) => cheio(f, ['cargo', 'local', 'det'])).map((e) => junto([e.tipo, e.cargo, e.local, per(e), linhas(e.det).join('; ')])).join('\n'),
     cursos: S.cursos.filter((c) => cheio(c, ['nome'])).map((c) => junto([c.nome, c.local, c.horas, c.ano])).join('\n'),
     idiomas: S.idiomas.filter((x) => cheio(x, ['nome'])).map((x) => junto([x.nome, x.nivel])).join('\n'),
-    habilidades: S.hab, resumo: S.resumo.trim() || resumoAuto(), premios: S.extra, nota: notaAtual == null ? '' : String(notaAtual) } });
+    habilidades: S.hab, resumo: S.resumo.trim() || resumoAuto(), premios: S.extra, nota: notaAtual == null ? '' : String(notaAtual) } }).then((r) => { if (r.ok) { delete S.pend; grava(); } });
 }
 function baixa(blob, ext) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = arquivo() + ext; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
@@ -318,3 +320,5 @@ const EXEMPLO = () => ({ ...VAZIO(), nome: 'Marina Exemplo da Silva', objetivo: 
 // folha de exemplo do topo
 { const meu = S; S = EXEMPLO(); $('#mostra').innerHTML = htmlFolha(secoes()); S = meu; }
 atualiza();
+const pendente = () => { if (S.pend && navigator.onLine) guarda(); };
+addEventListener('online', pendente); pendente();
