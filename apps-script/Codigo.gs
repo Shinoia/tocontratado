@@ -6,7 +6,7 @@
  * Abas: LOG, MANUAL, NOMES, KEY (equipe), CURRICULOS (1 pessoa por linha), CONTATO.
  * As senhas são digitadas direto na aba KEY. Nunca escreva senha neste código: o repositório é público.
  */
-const VERSAO_PLANILHA = '0002';
+const VERSAO_PLANILHA = '0003';
 const TAM_TEXTO = 10, TAM_CAB = 13; // cabeçalho 3 tamanhos maior
 const CAMPOS = ['nome', 'celular', 'email', 'cidade', 'vaga', 'link', 'tipo', 'estudos', 'experiencias', 'cursos', 'idiomas', 'habilidades', 'resumo', 'premios', 'nota'];
 const ABAS = {
@@ -53,12 +53,8 @@ function log_(ss, tipo, desc) { const sh = aba_(ss, 'LOG'), v = sh.getLastRow() 
 /** Freio contra robô: no máximo "max" pedidos do mesmo tipo por hora. */
 function freio_(nome, max) { const c = CacheService.getScriptCache(), k = 'f_' + nome + '_' + Math.floor(Date.now() / 3600000), n = Number(c.get(k) || 0) + 1; c.put(k, String(n), 3700); return n > max; }
 
-/** App da web: devolve a versão da planilha e o LOG para a página log.html. */
-function doGet() {
-  const sh = SpreadsheetApp.getActive().getSheetByName('LOG'), n = sh ? sh.getLastRow() - 1 : 0;
-  const log = n > 0 ? sh.getRange(2, 1, n, 4).getDisplayValues().filter((r) => r[0]).map((r) => { const p = r[0].split(' '); return [p[0], (p[1] || '').slice(0, 5), r[1], r[3]]; }) : [];
-  return resposta_({ ok: true, log });
-}
+/** App da web: devolve só a versão da planilha, para o rodapé. O LOG nunca sai daqui. */
+function doGet() { return resposta_({ ok: true }); }
 function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (err) { return resposta_({ ok: false, erro: 'Pedido inválido.' }); }
@@ -103,7 +99,7 @@ function login_(ss, d) {
   if (i < 0 || String(d.senha || '') !== L[i][1] || ['ADMIN', 'SUPREME'].indexOf(L[i][2]) < 0) { c.put(k, String(Number(c.get(k) || 0) + 1), 900); return { ok: false, erro: 'Usuário ou senha errados.' }; }
   c.remove(k);
   const token = Utilities.getUuid() + Utilities.getUuid();
-  c.put('t_' + token, JSON.stringify({ usuario: L[i][0] }), 21600);
+  c.put('t_' + token, JSON.stringify({ usuario: L[i][0], em: Date.now() }), 21600);
   sh.getRange(i + 2, 6).setNumberFormat('@').setValue(agora_());
   return { ok: true, token, usuario: L[i][0], perfil: L[i][2] };
 }
@@ -111,14 +107,34 @@ function login_(ss, d) {
 function sessao_(ss, token) {
   const v = CacheService.getScriptCache().get('t_' + String(token || '').slice(0, 80));
   if (!v) return null;
-  const s = JSON.parse(v), sh = aba_(ss, 'KEY'), r = sh.getRange(2, 1, Math.max(1, sh.getLastRow() - 1), 3).getDisplayValues().find((l) => l[0] === s.usuario);
+  const s = JSON.parse(v);
+  if (Number(CacheService.getScriptCache().get('troca_' + s.usuario) || 0) > Number(s.em || 0)) return null; // a senha mudou depois desta entrada
+  const sh = aba_(ss, 'KEY'), r = sh.getRange(2, 1, Math.max(1, sh.getLastRow() - 1), 3).getDisplayValues().find((l) => l[0] === s.usuario);
   return r && ['ADMIN', 'SUPREME'].indexOf(r[2]) >= 0 ? { usuario: r[0], perfil: r[2] } : null;
+}
+/** O próprio usuário troca a senha. Confere a atual, grava na KEY e derruba as outras entradas dele. */
+function trocaSenha_(ss, d, s) {
+  const atual = String(d.atual || ''), nova = String(d.nova || ''), c = CacheService.getScriptCache(), k = 'erroSenha_' + s.usuario;
+  if (Number(c.get(k) || 0) >= 5) return { ok: false, erro: 'Muitos erros. Espere 15 minutos.' };
+  const sh = aba_(ss, 'KEY'), L = sh.getRange(2, 1, Math.max(1, sh.getLastRow() - 1), 2).getDisplayValues(), i = L.findIndex((r) => r[0] === s.usuario);
+  if (i < 0 || !L[i][1] || atual !== L[i][1]) { c.put(k, String(Number(c.get(k) || 0) + 1), 900); return { ok: false, erro: 'A senha atual está errada.' }; }
+  if (nova.length < 8 || nova.length > 50) return { ok: false, erro: 'A senha nova precisa ter de 8 a 50 caracteres.' };
+  if (nova !== nova.trim() || /^[=+\-@']/.test(nova)) return { ok: false, erro: "A senha não pode começar com = + - @ ' nem ter espaço no começo ou no fim." };
+  if (nova === atual) return { ok: false, erro: 'A senha nova precisa ser diferente da atual.' };
+  c.remove(k);
+  sh.getRange(i + 2, 2).setNumberFormat('@').setValue(nova);
+  const agora = Date.now();
+  c.put('troca_' + s.usuario, String(agora), 21600);
+  c.put('t_' + d.token, JSON.stringify({ usuario: s.usuario, em: agora }), 21600); // quem trocou continua dentro
+  log_(ss, 'Planilha', 'Senha trocada pelo próprio usuário: ' + s.usuario);
+  return { ok: true };
 }
 function admin_(ss, d) {
   const s = sessao_(ss, d.token);
   if (!s) return { ok: false, sair: true, erro: 'Entre de novo.' };
   const sh = aba_(ss, 'CURRICULOS');
   if (d.op === 'sair') { CacheService.getScriptCache().remove('t_' + d.token); return { ok: true }; }
+  if (d.op === 'senha') return trocaSenha_(ss, d, s);
   if (d.op === 'lista') {
     const le = (a) => { const n = a.getLastRow() - 1; return n > 0 ? a.getRange(2, 1, n, a === sh ? ABAS.CURRICULOS.length : 5).getDisplayValues().filter((r) => r[1]) : []; };
     return { ok: true,

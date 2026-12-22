@@ -7,7 +7,7 @@ Site grátis que transforma estudos e experiências em um currículo simples, em
 | `index.html` + `curriculo.js` | Formulário em 5 passos, prévia, checagem, comparação com a vaga e Word |
 | `pdf.js` | Gera o PDF no aparelho, sem biblioteca |
 | `contato.html` | Mensagens para a aba CONTATO |
-| `admin.html` + `admin.js` | Painel: ADMIN vê e corrige contatos; SUPREME também exclui |
+| `admin.html` + `admin.js` | Painel: ADMIN vê e corrige contatos; SUPREME também exclui; cada um troca a própria senha |
 | `dicas.html`, `privacidade.html` | Dicas com fontes e privacidade. O LOG fica só na planilha |
 | `comum.js` | Topo, rodapé, versões e `API_URL` |
 | `app.webmanifest`, `sw.js`, `icones/` | App instalável; ao mudar a versão, troque também o número em `sw.js` |
@@ -25,6 +25,6 @@ Palavras vazias: lista `VAZIAS` em `curriculo.js`.
 
 Sem a `API_URL`, o site funciona, mas não guarda dados, e Contato e Entrar ficam escondidos.
 
-Versão: site 0008 · planilha 0002
+Versão: site 0009 · planilha 0003
 
 SHINO @CQCFODA
