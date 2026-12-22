@@ -2,6 +2,9 @@
    Com a API_URL preenchida em comum.js, a lista vem da planilha. */
 'use strict';
 const LOG = [
+  ['22/12/2026', '02:25', '0001-0001', 'Agendados 50 nomes novos por dia na planilha'],
+  ['22/12/2026', '02:25', '0001-0001', 'Adicionados 50 nomes livres na aba NOMES'],
+  ['22/12/2026', '02:25', '0001-0001', 'Criada planilha com abas LOG, MANUAL e NOMES'],
   ['22/12/2026', '02:11', '0001-0001', 'Criada página LOG com versões do site e planilha'],
   ['22/12/2026', '02:11', '0001-0001', 'Criadas páginas de dicas e privacidade'],
   ['22/12/2026', '02:11', '0001-0001', 'Criado gerador de currículo com PDF, Word e checagem'],

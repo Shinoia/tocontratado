@@ -67,7 +67,7 @@ meter{width:100%;height:16px}
 .barra{display:none}
 @media(max-width:999px){.barra{display:flex;position:sticky;bottom:0;z-index:5;gap:8px;background:var(--card);border-top:1px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px))}.barra button{flex:1}body.ver #form,body.ver .abre{display:none}body:not(.ver) #lado{display:none}body.ver .area{padding-top:16px}}
 .texto{max-width:760px;padding-block:28px 48px}.texto h2{font-size:22px;margin:28px 0 6px}.texto p,.texto li{max-width:66ch}
-.rola{overflow-x:auto}table.log{border-collapse:collapse;width:100%;background:var(--card);margin-top:16px}table.log th,table.log td{border:1px solid var(--ink);padding:8px;text-align:center;vertical-align:middle}table.log th{font-size:19px}
+.rola{overflow-x:auto}table.log{border-collapse:collapse;width:100%;background:var(--card);margin-top:16px}table.log th,table.log td{border:1px solid var(--ink);padding:8px;text-align:center;vertical-align:middle}table.log th{font-size:19px}table.log td:nth-child(-n+3){white-space:nowrap}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}footer .wrap{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;padding-block:16px}
 @media print{@page{size:A4;margin:0}
 body.tem-cv{background:#fff}body.tem-cv>*:not(main){display:none!important}body.tem-cv .abre,body.tem-cv #form,body.tem-cv #lado>*:not(#moldura),#carimbo,.vazio{display:none!important}
