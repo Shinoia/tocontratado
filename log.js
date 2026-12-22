@@ -2,6 +2,7 @@
    Com a API_URL preenchida em comum.js, a lista vem da planilha. */
 'use strict';
 const LOG = [
+  ['22/12/2026', '17:16', '0004-0001', 'Rodapé mostra versões no formato Si e Pla'],
   ['22/12/2026', '16:52', '0003-0001', 'Abreviação de currículo retirada do código e dos nomes'],
   ['22/12/2026', '16:49', '0003-0001', 'Pedido: não usar a abreviação de currículo'],
   ['22/12/2026', '13:25', '0002-0001', 'Dicas explicam como a IA das empresas escolhe currículos'],
