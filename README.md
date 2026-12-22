@@ -18,6 +18,6 @@ Site grátis que transforma estudos e experiências em um currículo simples, em
 2. Implantar → Nova implantação → App da web → acesso **Qualquer pessoa**.
 3. Cole a URL terminada em `/exec` na linha `API_URL` do `comum.js`.
 
-Versão: site 0002 · planilha 0001
+Versão: site 0003 · planilha 0001
 
 SHINO @CQCFODA

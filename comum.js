@@ -2,7 +2,7 @@
 'use strict';
 // Cole aqui a URL do app da web do Apps Script (termina em /exec). Vazio = site funciona igual.
 const API_URL = '';
-const VERSAO_SITE = '0002';
+const VERSAO_SITE = '0003';
 const VERSAO_PLANILHA = '0001';
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

@@ -121,8 +121,8 @@ function secoes() {
 }
 const contato = () => [S.cidade, S.tel, S.email, S.link.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')].map((x) => x.trim()).filter(Boolean);
 
-function htmlCV(sec) {
-  return `<table class="cv" role="presentation"><thead><tr><td class="esp"></td></tr></thead><tbody><tr><td><div class="corpo"><h2>${esc(S.nome.trim() || 'Seu nome')}</h2>${S.objetivo.trim() ? `<p class="obj">${esc(S.objetivo.trim())}</p>` : ''}<p class="cont">${contato().map(esc).join(' | ')}</p>`
+function htmlFolha(sec) {
+  return `<table class="curr" role="presentation"><thead><tr><td class="esp"></td></tr></thead><tbody><tr><td><div class="corpo"><h2>${esc(S.nome.trim() || 'Seu nome')}</h2>${S.objetivo.trim() ? `<p class="obj">${esc(S.objetivo.trim())}</p>` : ''}<p class="cont">${contato().map(esc).join(' | ')}</p>`
     + sec.map((s) => `<h3>${esc(s.t.toUpperCase())}</h3>` + (s.p ? `<p>${esc(s.p)}</p>` : s.itens.map((i) => `<div class="it">${i.a ? `<div class="cab"><b>${esc(i.a)}</b><span>${esc(i.d)}</span></div>` : ''}${i.s ? `<div>${esc(i.s)}</div>` : ''}${i.b.length ? `<ul>${i.b.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}</div>`).join(''))).join('')
     + '</div></td></tr></tbody><tfoot><tr><td class="esp"></td></tr></tfoot></table>';
 }
@@ -132,11 +132,11 @@ const semAcento = (t) => String(t).toLowerCase().normalize('NFD').replace(/[\u03
 const ACAO = /(ei|i|eu|ou|iu|ando|endo|indo|ar|er|ir|cao|sao|mento|agem|oes)$/;
 const ACAO2 = ['apoio', 'suporte', 'controle', 'monitoria', 'venda', 'vendas', 'fiz', 'fui', 'limpeza', 'entrega', 'pesquisa', 'leitura', 'analise', 'estudo', 'aulas'];
 const STOP = new Set('para com como mais pela pelo pelas pelos dos das nos nas uma umas uns que sera seja ser ter tem estar esta este essa esse sao somos nossa nosso voce sua seu suas seus vaga vagas empresa trabalho trabalhar area areas buscamos procuramos profissional profissionais candidato candidatos requisitos beneficios salario local horario segunda sexta sabado experiencia conhecimento conhecimentos desejavel necessario atividades responsabilidades vale transporte refeicao alimentacao plano saude odontologico contratacao regime sobre entre todos todas toda todo cada onde quando ainda tambem muito boa bom ate por sem outros outras demais oferecemos envie curriculo interessados anos ano dias dia mes horas hora completo presencial'.split(' '));
-function textoCV(sec) { return [S.nome, S.objetivo, ...sec.flatMap((s) => [s.t, s.p || '', ...(s.itens || []).flatMap((i) => [i.a, i.s, ...i.b])])].join(' '); }
+function textoFolha(sec) { return [S.nome, S.objetivo, ...sec.flatMap((s) => [s.t, s.p || '', ...(s.itens || []).flatMap((i) => [i.a, i.s, ...i.b])])].join(' '); }
 function palavrasVaga(sec) {
   const cont = new Map();
   (semAcento(S.vaga).match(/[a-z][a-z+#]{3,}/g) || []).forEach((p) => { if (!STOP.has(p)) { const r = p.slice(0, 6), o = cont.get(r) || { p, n: 0 }; o.n++; cont.set(r, o); } });
-  const cv = (semAcento(textoCV(sec)).match(/[a-z][a-z+#]{3,}/g) || []).map((p) => p.slice(0, 6)), tem = new Set(cv);
+  const curr = (semAcento(textoFolha(sec)).match(/[a-z][a-z+#]{3,}/g) || []).map((p) => p.slice(0, 6)), tem = new Set(curr);
   const orig = {}; (S.vaga.match(/[\p{L}+#]{4,}/gu) || []).forEach((p) => { orig[semAcento(p)] ??= p.toLowerCase(); });
   return [...cont].sort((a, b) => b[1].n - a[1].n).slice(0, 16).map(([r, o]) => ({ p: orig[o.p] || o.p, tem: tem.has(r) }));
 }
@@ -186,10 +186,10 @@ function mede(html) { // altura real, mesmo com a prévia escondida no celular
 }
 let sec = [], ult = {};
 function atualiza() {
-  sec = secoes(); const html = htmlCV(sec), m = mede(html), f = $('#folha');
+  sec = secoes(); const html = htmlFolha(sec), m = mede(html), f = $('#folha');
   f.style.setProperty('--pt', m.pt + 'pt'); f.innerHTML = html; ult = { ...m };
   const algo = sec.length > 0 || S.nome.trim();
-  document.body.classList.toggle('tem-cv', !!algo); $('#vazio').hidden = !!algo;
+  document.body.classList.toggle('tem-folha', !!algo); $('#vazio').hidden = !!algo;
   const c = checar(sec, m.paginas);
   $('#nota').textContent = `Checagem: ${c.nota} de 100`; $('#medidor').value = c.nota;
   $('#carimbo').hidden = c.nota < 90;
@@ -272,7 +272,7 @@ F.addEventListener('click', (e) => {
 });
 function mostra(v) { document.body.classList.toggle('ver', v); $('#alterna').textContent = v ? 'Voltar e editar' : 'Ver currículo'; if (innerWidth < 1000) scrollTo(0, 0); atualiza(); }
 $('#alterna').onclick = () => mostra(!document.body.classList.contains('ver'));
-const vazioAviso = () => { if (document.body.classList.contains('tem-cv')) return false; $('#aviso').textContent = 'Preencha seus dados primeiro.'; return true; };
+const vazioAviso = () => { if (document.body.classList.contains('tem-folha')) return false; $('#aviso').textContent = 'Preencha seus dados primeiro.'; return true; };
 $('#pdf').onclick = () => { if (vazioAviso()) return; atualiza(); const t0 = document.title; document.title = arquivo(); print(); document.title = t0; };
 $('#word').onclick = () => { if (vazioAviso()) return; atualiza(); const a = document.createElement('a'); a.href = URL.createObjectURL(docx()); a.download = arquivo() + '.docx'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); $('#aviso').textContent = 'Word baixado. Procure na pasta Downloads.'; };
 addEventListener('resize', ajusta);
