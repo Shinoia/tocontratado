@@ -1,4 +1,4 @@
-# Tô Contratado
+# Ajuda Currículo
 
 Site grátis que transforma estudos e experiências em um currículo simples, em PDF ou Word. Sem cadastro, sem biblioteca, sem propaganda.
 
@@ -11,7 +11,7 @@ Site grátis que transforma estudos e experiências em um currículo simples, em
 | `dicas.html`, `privacidade.html` | Dicas com fontes e privacidade. O LOG fica só na planilha |
 | `comum.js` | Topo, rodapé, versões e `API_URL` |
 | `app.webmanifest`, `sw.js`, `icones/` | App instalável; ao mudar a versão, troque também o número em `sw.js` |
-| `capa.png` | Imagem que aparece ao enviar o link |
+| `capa-ajuda.png` | Imagem que aparece ao enviar o link |
 | `apps-script/Codigo.gs` | Script da planilha |
 
 Palavras vazias: lista `VAZIAS` em `curriculo.js`.
@@ -25,6 +25,6 @@ Palavras vazias: lista `VAZIAS` em `curriculo.js`.
 
 Sem a `API_URL`, o site funciona, mas não guarda dados, e Contato e Entrar ficam escondidos.
 
-Versão: site 0009 · planilha 0003
+Versão: site 0010 · planilha 0003
 
 SHINO @CQCFODA

@@ -1,7 +1,7 @@
 {
  "id": "./",
- "name": "Tô Contratado: currículo grátis",
- "short_name": "Tô Contratado",
+ "name": "Ajuda Currículo: currículo grátis",
+ "short_name": "Ajuda Currículo",
  "description": "Faça seu currículo em PDF ou Word, grátis.",
  "lang": "pt-BR",
  "start_url": "./index.html",

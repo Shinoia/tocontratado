@@ -1,4 +1,4 @@
-/* Tô Contratado — estilo único */
+/* Ajuda Currículo — estilo único */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0f1626);--card:light-dark(#fff,#18223a);--ink:light-dark(#14203a,#e8edf8);--mut:light-dark(#51607c,#a3b0cb);--line:light-dark(#c3cee0,#34435f);--azul:light-dark(#1c3f94,#9db8ff);--faixa:light-dark(#1c3f94,#16306f);--verde:#0f7a45;--sobre:light-dark(#fff,#0f1626);--ok:light-dark(#0f7a45,#5fd899);--aten:light-dark(#9a4b00,#ffbf73)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}

@@ -1,4 +1,4 @@
-/* Tô Contratado — painel da equipe. ADMIN vê e corrige contatos; SUPREME também apaga. A permissão é conferida na planilha. */
+/* Ajuda Currículo — painel da equipe. ADMIN vê e corrige contatos; SUPREME também apaga. A permissão é conferida na planilha. */
 'use strict';
 {
   const box = $('#pn'); let s = null, D = null, aba = 'pessoas', busca = '';
