@@ -12,7 +12,7 @@ Site grátis que transforma estudos e experiências em um currículo simples, em
 | `comum.js` | Topo, rodapé, versões e `API_URL` |
 | `app.webmanifest`, `sw.js`, `icones/` | App instalável; ao mudar a versão, troque também o número em `sw.js` |
 | `CNAME` | Domínio próprio: curriculodez.com.br |
-| `capa-dez.png` | Imagem que aparece ao enviar o link |
+| `og-logo.jpg` | Imagem que aparece ao enviar o link |
 | `apps-script/Codigo.gs` | Script da planilha |
 
 Palavras vazias: lista `VAZIAS` em `curriculo.js`.
@@ -26,6 +26,6 @@ Palavras vazias: lista `VAZIAS` em `curriculo.js`.
 
 Sem a `API_URL`, o site funciona, mas não guarda dados, e Contato e Entrar ficam escondidos.
 
-Versão: site 0013 · planilha 0003
+Versão: site 0014 · planilha 0003
 
 SHINO @CQCFODA
