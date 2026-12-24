@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://curriculodez.com.br/sitemap.xml
