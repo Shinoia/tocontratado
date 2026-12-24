@@ -1,9 +1,9 @@
-/* Ajuda Currículo — topo, rodapé, versão e conversa com a planilha (todas as páginas) */
+/* Currículo DEZ — topo, rodapé, versão e conversa com a planilha (todas as páginas) */
 'use strict';
 // Cole aqui a URL do app da web do Apps Script (termina em /exec).
 // Vazio = o site funciona, mas não guarda dados, e Contato e Entrar ficam escondidos.
 const API_URL = 'https://script.google.com/macros/s/AKfycbycFtz2VfscmCjjmOX7HDM0PB-mWfsROSzCn-HoTZ7CyBcWA5txn4pS65fMq89mIda8/exec';
-const VERSAO_SITE = '0011'; // a versão da planilha vem da própria planilha
+const VERSAO_SITE = '0012'; // a versão da planilha vem da própria planilha
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 async function api(d) {
@@ -13,7 +13,7 @@ async function api(d) {
 (function () {
   const atual = location.pathname.split('/').pop() || 'index.html';
   const pg = [['index.html', 'Currículo'], ['dicas.html', 'Dicas'], ...(API_URL ? [['contato.html', 'Contato']] : [])];
-  $('#topo').innerHTML = `<div class="wrap"><a class="logo" href="index.html">Ajuda Currículo</a><nav aria-label="Páginas">${pg.map(([h, t]) => `<a href="${h}"${h === atual ? ' aria-current="page"' : ''}>${t}</a>`).join(' ')}</nav><button type="button" id="instala" hidden>Instalar app</button></div>`;
+  $('#topo').innerHTML = `<div class="wrap"><a class="logo" href="index.html">Currículo DEZ</a><nav aria-label="Páginas">${pg.map(([h, t]) => `<a href="${h}"${h === atual ? ' aria-current="page"' : ''}>${t}</a>`).join(' ')}</nav><button type="button" id="instala" hidden>Instalar app</button></div>`;
   $('#rodape').innerHTML = `<div class="wrap"><span>Grátis e sem propaganda. <a href="privacidade.html">Privacidade</a>${API_URL ? ' · <a href="admin.html">Entrar</a>' : ''}</span><span id="versao"></span></div>`;
   const mostra = (p) => { $('#versao').textContent = `Si v${VERSAO_SITE.slice(-3)} - Pla v${String(p || '---').slice(-3)}`; };
   let pla = ''; try { pla = localStorage.getItem('tocontratado_pla') || ''; } catch (e) { /* sem armazenamento */ }
@@ -37,7 +37,7 @@ async function api(d) {
     : android ? ['Abra este site no <b>Chrome</b>.', 'Toque nos <b>três pontinhos</b>, no canto de cima.', 'Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.']
     : safariMac ? ['No menu do alto da tela, clique em <b>Arquivo</b>.', 'Escolha <b>Adicionar ao Dock</b>.', 'Clique em <b>Adicionar</b>.']
     : firefox ? ['O Firefox pode não instalar sites como app.', 'Abra este site no <b>Chrome</b> ou no <b>Edge</b>.', 'Clique de novo em <b>Instalar app</b>.']
-    : ['Clique nos <b>três pontinhos</b> do navegador, no canto de cima.', 'Procure <b>Instalar Ajuda Currículo</b>. No Chrome, fica em <b>Transmitir, salvar e compartilhar</b>. No Edge, em <b>Aplicativos</b>.', 'Se já instalou, abra pelo ícone do app.'];
+    : ['Clique nos <b>três pontinhos</b> do navegador, no canto de cima.', 'Procure <b>Instalar Currículo DEZ</b>. No Chrome, fica em <b>Transmitir, salvar e compartilhar</b>. No Edge, em <b>Aplicativos</b>.', 'Se já instalou, abra pelo ícone do app.'];
   b.onclick = async () => {
     if (convite) { const c = convite; convite = null; c.prompt(); const r = await c.userChoice; if (r.outcome === 'accepted') b.hidden = true; return; }
     let d = $('#como');

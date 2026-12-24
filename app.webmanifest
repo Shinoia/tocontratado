@@ -1,7 +1,7 @@
 {
  "id": "./",
- "name": "Ajuda Currículo: currículo grátis",
- "short_name": "Ajuda Currículo",
+ "name": "Currículo DEZ: currículo grátis",
+ "short_name": "Currículo DEZ",
  "description": "Faça seu currículo em PDF ou Word, grátis.",
  "lang": "pt-BR",
  "start_url": "./index.html",

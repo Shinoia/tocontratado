@@ -1,4 +1,4 @@
-# Ajuda Currículo
+# Currículo DEZ
 
 Site grátis que transforma estudos e experiências em um currículo simples, em PDF ou Word. Sem cadastro, sem biblioteca, sem propaganda.
 
@@ -12,7 +12,7 @@ Site grátis que transforma estudos e experiências em um currículo simples, em
 | `comum.js` | Topo, rodapé, versões e `API_URL` |
 | `app.webmanifest`, `sw.js`, `icones/` | App instalável; ao mudar a versão, troque também o número em `sw.js` |
 | `CNAME` | Domínio próprio: curriculodez.com.br |
-| `capa-ajuda.png` | Imagem que aparece ao enviar o link |
+| `capa-dez.png` | Imagem que aparece ao enviar o link |
 | `apps-script/Codigo.gs` | Script da planilha |
 
 Palavras vazias: lista `VAZIAS` em `curriculo.js`.
@@ -26,6 +26,6 @@ Palavras vazias: lista `VAZIAS` em `curriculo.js`.
 
 Sem a `API_URL`, o site funciona, mas não guarda dados, e Contato e Entrar ficam escondidos.
 
-Versão: site 0011 · planilha 0003
+Versão: site 0012 · planilha 0003
 
 SHINO @CQCFODA

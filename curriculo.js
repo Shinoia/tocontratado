@@ -1,4 +1,4 @@
-/* Ajuda Currículo — formulário em passos, montagem, checagem e Word. O PDF está em pdf.js. */
+/* Currículo DEZ — formulário em passos, montagem, checagem e Word. O PDF está em pdf.js. */
 'use strict';
 const CHAVE = 'tocontratado_rascunho';
 const VAZIO = () => ({ modo: 'emprego', nome: '', objetivo: '', cidade: '', tel: '', email: '', link: '', resumo: '', form: [{}], exp: [{}], cursos: [], idiomas: [], hab: '', extra: '', vaga: '' });
@@ -311,7 +311,7 @@ $('#pdf').onclick = () => { if (vazioAviso()) return; atualiza(); baixa(PDF.arqu
 $('#word').onclick = () => { if (vazioAviso()) return; atualiza(); baixa(docx(), '.docx'); };
 $('#imprime').onclick = () => { if (vazioAviso()) return; atualiza(); const t0 = document.title; document.title = arquivo(); print(); document.title = t0; };
 $('#comeca').onclick = () => $('#form').scrollIntoView({ behavior: 'smooth' });
-if (API_URL) $('#guarda').innerHTML = 'Ao baixar, o que você digitou fica guardado com a equipe do Ajuda Currículo. <a href="privacidade.html">Saiba mais</a>';
+if (API_URL) $('#guarda').innerHTML = 'Ao baixar, o que você digitou fica guardado com a equipe do Currículo DEZ. <a href="privacidade.html">Saiba mais</a>';
 addEventListener('resize', ajusta);
 const EXEMPLO = () => ({ ...VAZIO(), nome: 'Marina Exemplo da Silva', objetivo: 'Auxiliar administrativo', cidade: 'Santos, SP', tel: '(13) 90000-0000', email: 'marina.silva@exemplo.com', link: '',
   form: [{ grau: 'Curso técnico', curso: 'Administração', local: 'Escola Técnica Exemplo', ini: '02/2026', fim: '12/2027', sit: 'Em andamento', det: 'Média 9,1 no primeiro ano' }, { grau: 'Ensino médio', local: 'Escola Estadual Exemplo', ini: '02/2023', fim: '12/2025', sit: 'Concluído' }],

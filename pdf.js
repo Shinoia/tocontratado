@@ -1,4 +1,4 @@
-/* Ajuda Currículo — gera o PDF no próprio aparelho, sem biblioteca. Texto de verdade (dá para selecionar e o sistema da empresa lê). */
+/* Currículo DEZ — gera o PDF no próprio aparelho, sem biblioteca. Texto de verdade (dá para selecionar e o sistema da empresa lê). */
 'use strict';
 const PDF = (() => {
   // largura de cada letra (Helvetica normal e negrito), códigos 32 a 255 do Windows-1252
