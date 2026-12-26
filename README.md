@@ -20,12 +20,12 @@ Palavras vazias: lista `VAZIAS` em `curriculo.js`.
 ## Ligar à planilha
 
 1. Na planilha: Extensões → Apps Script, cole `apps-script/Codigo.gs` e rode **executar**.
-2. Digite as senhas na aba KEY, coluna B.
+2. Digite as senhas na aba KEY, coluna B, e rode `executar`: elas ficam embaralhadas entre `##`.
 3. Implantar → Nova implantação → App da web → executar como **Eu**, acesso **Qualquer pessoa**.
 4. Cole a URL terminada em `/exec` na linha `API_URL` do `comum.js`.
 
 Sem a `API_URL`, o site funciona, mas não guarda dados, e Contato e Entrar ficam escondidos.
 
-Versão: site 0016 · planilha 0003
+Versão: site 0016 · planilha 0004
 
 SHINO @CQCFODA
