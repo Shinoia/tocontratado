@@ -6,7 +6,7 @@
  * Abas: LOG, MANUAL, NOMES, KEY (equipe), CURRICULOS (1 pessoa por linha), CONTATO.
  * As senhas são digitadas direto na aba KEY. Nunca escreva senha neste código: o repositório é público.
  */
-const VERSAO_PLANILHA = '0005';
+const VERSAO_PLANILHA = '0006';
 const TAM_TEXTO = 10, TAM_CAB = 13; // cabeçalho 3 tamanhos maior
 const CAMPOS = ['nome', 'celular', 'email', 'cidade', 'vaga', 'link', 'tipo', 'estudos', 'experiencias', 'cursos', 'idiomas', 'habilidades', 'resumo', 'premios', 'nota'];
 const ABAS = {
@@ -29,6 +29,9 @@ function executar() {
     estilo_(sh.getRange(1, 1, Math.max(1, sh.getLastRow()), ABAS[nome].length), false);
     estilo_(sh.getRange(1, 1, 1, ABAS[nome].length), true);
   });
+  limpaCurriculos_(ss);
+  // roda sozinho uma vez por dia, de madrugada, para apagar os currículos vencidos
+  if (!ScriptApp.getProjectTriggers().some((t) => t.getHandlerFunction() === 'executar')) ScriptApp.newTrigger('executar').timeBased().everyDays(1).atHour(4).inTimezone('America/Sao_Paulo').create();
   const em = testaEmail_();
   ss.toast(em, 'Currículo DEZ', 10);
   Logger.log(em);
@@ -78,6 +81,31 @@ function curriculo_(ss, d) {
   const sh = aba_(ss, 'CURRICULOS'), v = CAMPOS.map((c) => texto_(x[c], 5000)), lin = linhaPorId_(sh, id);
   if (lin) { sh.getRange(lin, 2, 1, v.length).setNumberFormat('@').setValues([v]); sh.getRange(lin, v.length + 2).setNumberFormat('@').setValue(agora_()); } else noTopo_(sh, [agora_(), ...v, agora_(), id]);
   return { ok: true };
+}
+/** Apaga currículos parados há mais de 6 meses (conta da última vez que a pessoa baixou). Se a aba passar de 1 GB, o prazo cai para 2 meses. */
+function limpaCurriculos_(ss) {
+  const trava = LockService.getScriptLock();
+  if (!trava.tryLock(20000)) return 0;
+  try {
+    const sh = aba_(ss, 'CURRICULOS'), n = sh.getLastRow() - 1, cols = ABAS.CURRICULOS.length;
+    if (n < 1) return 0;
+    // tamanho estimado: média das primeiras 200 linhas vezes o total de linhas
+    const am = Math.min(200, n), bytes = Utilities.newBlob(JSON.stringify(sh.getRange(2, 1, am, cols).getDisplayValues())).getBytes().length / am * n;
+    const meses = bytes > 1e9 ? 2 : 6, corte = new Date();
+    corte.setMonth(corte.getMonth() - meses);
+    const dia = (v) => { const m = String(v).match(/^(\d{2})\/(\d{2})\/(\d{4})/); return m ? new Date(+m[3], m[2] - 1, +m[1]) : null; };
+    const c = ABAS.CURRICULOS.indexOf('Atualizado em') + 1, atu = sh.getRange(2, c, n, 1).getDisplayValues(), cri = sh.getRange(2, 1, n, 1).getDisplayValues();
+    let k = 0;
+    for (let i = n - 1; i >= 0; i--) { // de baixo para cima, em blocos
+      const velho = (j) => { const q = dia(atu[j][0]) || dia(cri[j][0]); return !!q && q < corte; }; // sem data, não apaga
+      if (!velho(i)) continue;
+      let ini = i; while (ini > 0 && velho(ini - 1)) ini--;
+      const q = i - ini + 1; if (sh.getMaxRows() - q < 2) sh.insertRowAfter(sh.getMaxRows());
+      sh.deleteRows(ini + 2, q); k += q; i = ini;
+    }
+    if (k) log_(ss, 'Planilha', k + (k === 1 ? ' currículo apagado, parado' : ' currículos apagados, parados') + ' há ' + meses + ' meses');
+    return k;
+  } finally { trava.releaseLock(); }
 }
 function linhaPorId_(sh, id) {
   const n = sh.getLastRow() - 1, c = ABAS.CURRICULOS.length;

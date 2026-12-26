@@ -26,6 +26,6 @@ Palavras vazias: lista `VAZIAS` em `curriculo.js`.
 
 Sem a `API_URL`, o site funciona, mas não guarda dados, e Contato e Entrar ficam escondidos.
 
-Versão: site 0016 · planilha 0005
+Versão: site 0017 · planilha 0006
 
 SHINO @CQCFODA
