@@ -92,3 +92,6 @@ body.tem-folha #moldura{height:auto!important;border:0;overflow:visible}body.tem
 #como{border:0;border-radius:12px;padding:24px;width:min(420px,calc(100vw - 32px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgb(0 0 0/.4)}#como::backdrop{background:rgb(0 0 0/.55)}
 #como ol{padding-left:1.3em;margin:14px 0 20px;display:grid;gap:10px}
 @media(max-width:480px){header .wrap{gap:0 12px}header nav{order:3;width:100%}}
+
+/* versão no rodapé: pequena e discreta, igual em todos os sites */
+#versao{font:400 7px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;letter-spacing:.04em!important;color:inherit!important;opacity:.35!important}
