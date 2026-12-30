@@ -44,7 +44,7 @@ function desenhaForm() {
     `<p>Comece pelo estudo mais recente. Pode ser o que você ainda está fazendo.</p><div id="l-form">${lista('form')}</div>`,
     `<p>Nunca trabalhou? Vale monitoria, projeto da escola, voluntariado e ajuda no negócio da família.</p><div id="l-exp">${lista('exp')}</div>`,
     area('hab', 'Habilidades', 'Separe por vírgula. Ex.: Excel, atendimento, Canva, inglês técnico') + `<h3>Cursos e certificados</h3><div id="l-cursos">${lista('cursos')}</div><h3>Idiomas</h3><div id="l-idiomas">${lista('idiomas')}</div>`,
-    area('resumo', 'Resumo', 'Vazio = o site escreve um para você com o que já foi preenchido.') + '<div><button type="button" class="leve" id="puxa">Trazer o resumo automático para eu editar</button></div>' + area('extra', 'Prêmios e publicações', 'Um por linha, se tiver.') + area('vaga', 'Cole aqui o anúncio da vaga (opcional)', 'O site mostra quais palavras do anúncio já estão no seu currículo.') + '<div id="compara" aria-live="polite"></div>',
+    area('resumo', 'Resumo', 'Vazio = o site escreve um para você com o que já foi preenchido. Veja também os <a href="profissoes.html">exemplos por profissão</a>.') + '<div><button type="button" class="leve" id="puxa">Trazer o resumo automático para eu editar</button></div>' + area('extra', 'Prêmios e publicações', 'Um por linha, se tiver.') + area('vaga', 'Cole aqui o anúncio da vaga (opcional)', 'O site mostra quais palavras do anúncio já estão no seu currículo.') + '<div id="compara" aria-live="polite"></div>',
   ];
   $('#form').innerHTML = `<ol class="trilha">${PASSOS.map((t, i) => `<li><button type="button" data-ir="${i}" aria-label="Passo ${i + 1}: ${t}"></button></li>`).join('')}</ol>
   <h2 id="titulo-passo" tabindex="-1"></h2>` + corpo.map((c, i) => `<div class="passo" id="passo-${i}" hidden>${c}</div>`).join('')
@@ -174,6 +174,8 @@ function checar(sec, paginas) {
     [7, !/\b(cpf|rg|estado civil|solteir[oa]|casad[oa]|religi[aã]o)\b|\d{3}\.\d{3}\.\d{3}-\d{2}/i.test(tudo) && !!S.nome.trim(), 'Sem CPF, RG ou dados pessoais demais', S.nome.trim() ? 'Tire CPF, RG e estado civil: não ajudam e expõem você.' : 'Preencha seus dados sem CPF nem RG.'],
     [5, S.modo === 'academico' ? paginas <= 4 && sec.length > 1 : paginas === 1 && sec.length > 1, S.modo === 'academico' ? 'Tamanho bom' : 'Cabe em uma página', sec.length > 1 ? 'Passou do tamanho: corte o mais antigo.' : 'Preencha mais seções.'],
   ];
+  const falta = /\[(ANOS|EMPRESA|CIDADE)\]/.test(tudo);
+  if (falta) r.push([20, false, '', 'Complete ou apague o que está entre colchetes no resumo: [ANOS], [EMPRESA], [CIDADE].']);
   const vz = vazias(sec);
   r.push([8, sec.length > 0 && !vz.troca.length, 'Sem palavras vazias', sec.length ? 'Troque as palavras vazias listadas acima.' : 'Preencha para o site procurar palavras vazias.']);
   if (pv.length) r.push([10, pv.filter((x) => x.tem).length / pv.length >= 0.4, 'Fala a língua da vaga', 'Use as palavras do anúncio que forem verdade para você.']);

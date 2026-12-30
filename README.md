@@ -8,6 +8,8 @@ Site grátis que transforma estudos e experiências em um currículo simples, em
 | `pdf.js` | Gera o PDF no aparelho, sem biblioteca |
 | `contato.html` | Mensagens para a aba CONTATO |
 | `admin.html` + `admin.js` | Painel: ADMIN vê e corrige contatos; SUPREME também exclui; cada um troca a própria senha |
+| `profissoes.html` + `profissoes.js` | 40 profissões com texto pronto, que pode ir para o rascunho |
+| `entrevista.html` | 60 perguntas de entrevista |
 | `dicas.html`, `privacidade.html` | Dicas com fontes e privacidade. O LOG fica só na planilha |
 | `comum.js` | Topo, rodapé, versões e `API_URL` |
 | `app.webmanifest`, `sw.js`, `icones/` | App instalável; ao mudar a versão, troque também o número em `sw.js` |
@@ -26,6 +28,6 @@ Palavras vazias: lista `VAZIAS` em `curriculo.js`.
 
 Sem a `API_URL`, o site funciona, mas não guarda dados, e Contato e Entrar ficam escondidos.
 
-Versão: site 0019 · planilha 0006
+Versão: site 0020 · planilha 0006
 
 SHINO @CQCFODA

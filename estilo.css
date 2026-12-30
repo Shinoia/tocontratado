@@ -84,6 +84,7 @@ body.tem-folha #moldura{height:auto!important;border:0;overflow:visible}body.tem
 
 /* painel */
 .painel{padding-block:28px 48px}.painel form{max-width:420px;display:grid;gap:12px}
+.modelo{background:color-mix(in srgb,var(--azul) 9%,transparent);border-left:4px solid var(--azul);padding:10px 14px;border-radius:0 8px 8px 0}.fichas details h3{margin-top:16px}
 .fichas{display:grid;gap:10px;margin-top:16px}.fichas details{border:1px solid var(--line);border-radius:8px;padding:10px 14px}.fichas summary{cursor:pointer;font-weight:700}.fichas summary span{font-weight:400;color:var(--mut)}
 .fichas dl{display:grid;grid-template-columns:minmax(90px,auto) minmax(0,1fr);gap:6px 14px;margin:12px 0}.fichas dt{font-weight:700}.fichas dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
 
